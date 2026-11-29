@@ -1,8 +1,8 @@
 // Terminal side of /lookslike. SvelteKit sends requests that prefer text/html to the
 // page next to this file and everything else (curl, wget, fetch) here.
 //
-//   curl https://philip.nordquist.me/lookslike/example.se
-//   curl 'https://philip.nordquist.me/lookslike?example.se'
+//   curl https://philipnordquist.com/lookslike/example.se
+//   curl 'https://philipnordquist.com/lookslike?example.se'
 //
 // Each DNS question is one Cloudflare subrequest. The free Workers plan allows 50 per
 // request and paid plans 10,000, so the scan stops at LOOKSLIKE_MAX_LOOKUPS (default 45)

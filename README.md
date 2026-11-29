@@ -1,6 +1,6 @@
 # Philip Nordquist: projects and profile
 
-Source for [philip.nordquist.me](https://philip.nordquist.me), a personal site whose main content is
+Source for [philipnordquist.com](https://philipnordquist.com), a personal site whose main content is
 finished side projects, each with a short write-up. A condensed resume lives at `/about`.
 
 ## The one rule
@@ -97,8 +97,15 @@ Add a cover to the `IMAGES` list in `og-image/build.mjs` to render it from `og-i
 ## Deployment
 
 Runs as a Cloudflare Worker (`wrangler.jsonc`). Workers Builds runs `npm run build` and
-`npx wrangler deploy` on every push to `main`, and `philip.nordquist.me` is the Worker's
-custom domain. Cloudflare Web Analytics is wired into `src/app.html`.
+`npx wrangler deploy` on every push to `main`. `philipnordquist.com` and
+`www.philipnordquist.com` are the Worker's custom domains, and `www` redirects to the
+bare domain in `src/hooks.server.js`.
+
+The old address, `philip.nordquist.me`, has its DNS in Route 53 and can't point at a
+Worker. It stays on the Cloudflare Pages project `portfolio`, which now only deploys
+`pages-redirect/_worker.js`: a 301 to the same path on `philipnordquist.com`.
+
+Cloudflare Web Analytics is wired into `src/app.html`.
 Contract work is invoiced through CJP IT Consulting AB, which appears only in the footer.
 
 ## License

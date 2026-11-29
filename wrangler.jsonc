@@ -1,7 +1,7 @@
 // Cloudflare Worker that serves the site. adapter-cloudflare builds the Worker and its
 // static assets into .svelte-kit/cloudflare; Workers Builds runs `npm run build` and
-// then `npx wrangler deploy` on every push to main. The philip.nordquist.me custom
-// domain is attached to the Worker in the Cloudflare dashboard.
+// then `npx wrangler deploy` on every push to main. The philipnordquist.com and
+// www.philipnordquist.com custom domains are attached in the Cloudflare dashboard.
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "portfolio",

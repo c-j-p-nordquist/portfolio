@@ -32,7 +32,7 @@
 				'nordquist.co',
 				'nοrdquist.me'
 			],
-			command: 'curl philip.nordquist.me/lookslike/nordquist.me',
+			command: 'curl philipnordquist.com/lookslike/nordquist.me',
 			sample: [
 				'lookslike nordquist.me: 250 variants, Cloudflare DNS',
 				'…',

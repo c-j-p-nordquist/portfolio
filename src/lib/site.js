@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://philip.nordquist.me';
+export const SITE_URL = 'https://philipnordquist.com';
 export const OG_IMAGE = `${SITE_URL}/images/og-philip.png`;
 
 export const NAME = 'Philip Nordquist';

@@ -9,7 +9,8 @@ import { visit } from 'unist-util-visit';
 import { createHighlighter } from 'shiki';
 
 // The site moved from Cloudflare Pages to Workers (SvelteKit 3 only builds for Workers).
-// Stop the old Pages project from publishing the Worker's build output as plain files.
+// The old Pages project now only deploys pages-redirect/; this stops it from ever
+// publishing the Worker's build output as plain files if its build command changes back.
 if (process.env.CF_PAGES) {
 	throw new Error('This site deploys as a Cloudflare Worker now, not through Pages.');
 }
