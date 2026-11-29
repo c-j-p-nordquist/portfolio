@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
@@ -7,6 +7,12 @@ import remarkUnwrapImages from 'remark-unwrap-images';
 import rehypeSlug from 'rehype-slug';
 import { visit } from 'unist-util-visit';
 import { createHighlighter } from 'shiki';
+
+// The site moved from Cloudflare Pages to Workers (SvelteKit 3 only builds for Workers).
+// Stop the old Pages project from publishing the Worker's build output as plain files.
+if (process.env.CF_PAGES) {
+	throw new Error('This site deploys as a Cloudflare Worker now, not through Pages.');
+}
 
 let highlighter;
 

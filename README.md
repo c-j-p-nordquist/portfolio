@@ -37,7 +37,7 @@ changes.
 
 ## Stack
 
-- [SvelteKit 5](https://kit.svelte.dev/) with `adapter-auto`
+- [SvelteKit 3](https://svelte.dev/docs/kit) with `adapter-cloudflare`, served by a Cloudflare Worker
 - [mdsvex](https://mdsvex.pngwn.io/) for Markdown project pages, laid out by
   `src/routes/projects/project.svelte`
 - [Shiki](https://shiki.style/) for code blocks
@@ -96,7 +96,9 @@ Add a cover to the `IMAGES` list in `og-image/build.mjs` to render it from `og-i
 
 ## Deployment
 
-Builds via SvelteKit's `adapter-auto`. Cloudflare Web Analytics is wired into `src/app.html`.
+Runs as a Cloudflare Worker (`wrangler.jsonc`). Workers Builds runs `npm run build` and
+`npx wrangler deploy` on every push to `main`, and `philip.nordquist.me` is the Worker's
+custom domain. Cloudflare Web Analytics is wired into `src/app.html`.
 Contract work is invoiced through CJP IT Consulting AB, which appears only in the footer.
 
 ## License
