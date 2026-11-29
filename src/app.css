@@ -366,6 +366,20 @@ h3 {
 	--body-scale: 1.02;
 	color-scheme: dark;
 }
+.world-beam {
+	--paper: #eceefb;
+	--ink: #15173d;
+	--muted: #474b78;
+	--line: #c3c7ea;
+	--blue: #4338ca;
+	--panel: #ffffff;
+	--body-font: 'Schibsted Grotesk', system-ui, sans-serif;
+	--display-font: 'Schibsted Grotesk', system-ui, sans-serif;
+	--display-weight: 700;
+	--display-tracking: -0.045em;
+	--body-scale: 1.02;
+	color-scheme: light;
+}
 
 /* Home: intro */
 .home-intro {
@@ -628,6 +642,28 @@ h3 {
 }
 .world-solarscale .project-stats dd {
 	font-size: 80px;
+}
+
+/* World details: Beam */
+.world-beam .band-media img,
+.world-beam .project-hero-image {
+	border-radius: 14px;
+}
+.world-beam .project-stats dd {
+	font-size: 80px;
+}
+.world-beam .project-figure img {
+	border-radius: 12px;
+}
+/* The phone screenshot is portrait: keep it phone-sized instead of column-wide */
+.world-beam .project-figure img[src$='/phone.jpg'] {
+	display: block;
+	max-width: 320px;
+	margin-inline: auto;
+	border-radius: 28px;
+}
+.world-beam .project-figure:has(img[src$='/phone.jpg']) .project-figcaption {
+	text-align: center;
 }
 
 /* Home: tools hosted on this site */

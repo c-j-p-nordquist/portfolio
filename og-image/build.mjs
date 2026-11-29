@@ -31,6 +31,12 @@ const IMAGES = [
 		output: 'projects/trading-copilot/cover.png',
 		size: '800,556',
 		scale: 2
+	},
+	{
+		source: 'covers/beam.html',
+		output: 'projects/beam/cover.png',
+		size: '800,556',
+		scale: 2
 	}
 ];
 

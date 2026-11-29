@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			* {
+				margin: 0;
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				width: 800px;
+				height: 556px;
+			}
+			body {
+				background: #eceefb;
+				font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+				color: #15173d;
+				position: relative;
+				overflow: hidden;
+			}
+			.title {
+				position: absolute;
+				left: 56px;
+				top: 60px;
+				font-weight: 700;
+				font-size: 86px;
+				line-height: 0.9;
+				letter-spacing: -0.045em;
+			}
+			.title small {
+				display: block;
+				margin-top: 18px;
+				font-weight: 400;
+				font-size: 15px;
+				line-height: 1.45;
+				letter-spacing: 0.01em;
+				color: #474b78;
+				max-width: 230px;
+			}
+			.facts {
+				position: absolute;
+				left: 56px;
+				bottom: 58px;
+				width: 232px;
+				font-size: 13px;
+				color: #474b78;
+			}
+			.facts div {
+				display: flex;
+				align-items: center;
+				gap: 9px;
+				padding: 8px 0;
+				border-top: 1px solid #c3c7ea;
+			}
+			.facts i {
+				flex: none;
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: #4f46e5;
+			}
+			.laptop {
+				position: absolute;
+				left: 318px;
+				top: 56px;
+				width: 470px;
+				height: 400px;
+				background: #ffffff;
+				border: 1px solid #c3c7ea;
+				border-radius: 12px;
+				overflow: hidden;
+				box-shadow: 0 24px 50px -28px rgba(21, 23, 61, 0.45);
+			}
+			.laptop .bar {
+				height: 24px;
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				padding: 0 10px;
+				background: #f4f5fc;
+				border-bottom: 1px solid #dfe2f5;
+			}
+			.laptop .bar span {
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+				background: #c3c7ea;
+			}
+			.laptop img {
+				display: block;
+				width: 100%;
+			}
+			.phone {
+				position: absolute;
+				left: 590px;
+				top: 150px;
+				width: 196px;
+				height: 418px;
+				background: #15173d;
+				border-radius: 34px;
+				padding: 8px;
+				box-shadow: 0 30px 60px -22px rgba(21, 23, 61, 0.6);
+			}
+			.phone img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: top;
+				border-radius: 27px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title">
+			Beam
+			<small>Send text, links and files between your own devices, encrypted end to end.</small>
+		</div>
+
+		<div class="facts">
+			<div><i></i>Key never leaves your devices</div>
+			<div><i></i>Encrypted before it is sent</div>
+			<div><i></i>Nothing stored on the server</div>
+		</div>
+
+		<div class="laptop">
+			<div class="bar"><span></span><span></span><span></span></div>
+			<img src="../../static/images/projects/beam/send.jpg" alt="" />
+		</div>
+
+		<div class="phone">
+			<img src="../../static/images/projects/beam/phone.jpg" alt="" />
+		</div>
+	</body>
+</html>
