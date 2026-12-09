@@ -149,6 +149,13 @@ const SUFFIX2 = new Set([
 	'com.ua'
 ]);
 
+const RESERVED_TLDS = new Set(['local', 'localhost', 'internal', 'arpa']);
+const PURE_ASCII_HOST_RE = /^[a-z0-9.-]+$/;
+const ASCII_DOMAIN_RE =
+	/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/;
+
+export const MAX_SERVER_LABEL_LENGTH = 40;
+
 const replaceAt = (chars, i, to) => {
 	const copy = [...chars];
 	copy[i] = to;
@@ -290,18 +297,19 @@ export const TECHNIQUES = [
 export const DEFAULT_TECHNIQUES = TECHNIQUES.filter((t) => t.on).map((t) => t.id);
 
 function toAscii(host) {
+	if (!host.includes('xn--') && PURE_ASCII_HOST_RE.test(host)) {
+		return ASCII_DOMAIN_RE.test(host) ? host : null;
+	}
 	try {
 		const h = new URL('http://' + host).hostname;
-		return /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(h)
-			? h
-			: null;
+		return ASCII_DOMAIN_RE.test(h) ? h : null;
 	} catch {
 		return null;
 	}
 }
 
 /** Accepts a domain, URL or email address and returns its registrable name and suffix. */
-export function parseDomain(input) {
+export function parseDomain(input, { maxLabelLength } = {}) {
 	const invalid = { error: 'Enter a full domain such as example.se.' };
 	let s = String(input || '')
 		.trim()
@@ -314,10 +322,18 @@ export function parseDomain(input) {
 		.replace(/^www\./, '');
 	const labels = s.split('.');
 	if (labels.length < 2 || labels.some((l) => !l)) return invalid;
+	if (RESERVED_TLDS.has(labels.at(-1))) {
+		return { error: 'Private and reserved domains cannot be scanned.' };
+	}
 	const suffixLen = labels.length > 2 && SUFFIX2.has(labels.slice(-2).join('.')) ? 2 : 1;
 	const suffix = labels.slice(-suffixLen).join('.');
 	const name = labels[labels.length - suffixLen - 1];
 	if (!name) return invalid;
+	if (maxLabelLength && [...name].length > maxLabelLength) {
+		return {
+			error: `Domain labels longer than ${maxLabelLength} characters are not supported on the terminal endpoint; use the browser scanner instead.`
+		};
+	}
 	const ascii = toAscii(name + '.' + suffix);
 	if (!ascii) return { error: 'That does not look like a valid domain name.' };
 	return { name, suffix, domain: name + '.' + suffix, ascii };
@@ -328,8 +344,11 @@ export function generate(parsed, enabled) {
 	const seen = new Set([parsed.ascii]);
 	const out = [];
 	const chars = [...parsed.name];
+	// Punycode (`xn--` + >=58 ASCII chars + `-` + encoded delta) always exceeds the 63-char DNS label limit.
+	const skipIdn = chars.length >= 59 && PURE_ASCII_HOST_RE.test(parsed.name);
 	for (const t of TECHNIQUES) {
 		if (!enabled.has(t.id)) continue;
+		if (t.id === 'idn' && skipIdn) continue;
 		const candidates = t.tld
 			? TLDS.filter((x) => x !== parsed.suffix).map((x) => parsed.name + '.' + x)
 			: t.fn(chars).map((n) => n + '.' + parsed.suffix);

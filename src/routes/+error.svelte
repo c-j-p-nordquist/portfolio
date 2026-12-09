@@ -5,6 +5,7 @@
 
 <svelte:head>
 	<title>{page.status} · {NAME}</title>
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <div class="site-container error-page fade-up">

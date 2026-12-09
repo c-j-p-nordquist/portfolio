@@ -10,11 +10,16 @@
 import { dev } from '$app/env';
 import { LOOKSLIKE_MAX_LOOKUPS } from '$app/env/private';
 import { json } from '@sveltejs/kit';
-import { DEFAULT_TECHNIQUES, generate, parseDomain } from '#lib/lookalike/variants.js';
-import { check, isFinding, level } from '#lib/lookalike/dns.js';
+import { SITE_URL } from '#lib/site.js';
+import {
+	DEFAULT_TECHNIQUES,
+	MAX_SERVER_LABEL_LENGTH,
+	generate,
+	parseDomain
+} from '#lib/lookalike/variants.js';
+import { isFinding, level, scanVariants } from '#lib/lookalike/dns.js';
 
 const CONCURRENCY = 6; // Workers only keep six outgoing connections waiting at once.
-const PER_VARIANT = 3; // NS, then A and MX when the name is registered.
 // Most registered lookalikes are other endings and lookalike characters, so those go
 // first: on the free plan one request only gets through about 40 variants.
 const PRIORITY = ['Other ending', 'Lookalike characters', 'Accented and Cyrillic'];
@@ -40,7 +45,7 @@ Options (query string):
   list          only print the variants, one per line, without looking them up
 
 Output columns: status, domain, technique, IP address, mail server.
-  EMAIL   has MX records, so it can send and receive mail as that name
+  EMAIL   has MX records, so it is configured to receive mail (and replies)
   LIVE    points to a server
   REG     registered, but points nowhere yet
   BROKEN  registered, DNS failing
@@ -60,7 +65,11 @@ Open ${origin}/lookslike in a browser for the interactive version.
 const plain = (body, status = 200) =>
 	new Response(body, {
 		status,
-		headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+		headers: {
+			'content-type': 'text/plain; charset=utf-8',
+			'cache-control': 'no-store',
+			'x-content-type-options': 'nosniff'
+		}
 	});
 
 function requestedDomain(url, params) {
@@ -78,39 +87,6 @@ function lookupLimit() {
 	return dev ? Infinity : 45;
 }
 
-/**
- * Checks rows[from..] in order until done, stopped, or the lookup limit cannot cover
- * another variant. Returns the index of the first variant that was not checked.
- */
-async function scan(rows, { from, provider, limit, onResult, stopped }) {
-	let next = from;
-	let used = 0;
-	let reserved = 0;
-
-	const worker = async () => {
-		while (!stopped() && next < rows.length && used + reserved + PER_VARIANT <= limit) {
-			const v = rows[next++];
-			let held = PER_VARIANT;
-			reserved += held;
-			const counted = (input, init) => {
-				used++;
-				if (held > 0) {
-					held--;
-					reserved--;
-				}
-				return fetch(input, init);
-			};
-			await check(provider, v, counted);
-			reserved -= held;
-			onResult(v);
-		}
-	};
-	await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-
-	// Workers that quit early on stop() leave nothing half-done; `next` is the resume point.
-	return { next, used };
-}
-
 const summarise = (rows) => ({
 	checked: rows.filter((v) => v.status !== 'pending').length,
 	registered: rows.filter((v) => v.status === 'registered' || v.status === 'broken').length,
@@ -119,15 +95,24 @@ const summarise = (rows) => ({
 });
 
 export async function GET({ url, params, request }) {
-	const input = requestedDomain(url, params);
-	if (!input) return plain(usage(url.origin));
-
-	const parsed = parseDomain(input);
-	if (parsed.error) return plain(`${parsed.error}\n\n${usage(url.origin)}`, 400);
-
 	const wantsJson =
 		url.searchParams.get('format') === 'json' ||
 		(request.headers.get('accept') || '').includes('application/json');
+
+	const input = requestedDomain(url, params);
+	if (!input) return plain(usage(SITE_URL));
+
+	const parsed = parseDomain(input, { maxLabelLength: MAX_SERVER_LABEL_LENGTH });
+	if (parsed.error) {
+		if (wantsJson) {
+			return json(
+				{ error: parsed.error },
+				{ status: 400, headers: { 'cache-control': 'no-store' } }
+			);
+		}
+		return plain(`${parsed.error}\n\n${usage(SITE_URL)}`, 400);
+	}
+
 	const showAll = url.searchParams.has('all');
 	const provider = url.searchParams.get('dns') === 'google' ? 'google' : 'cf';
 	const rank = (v) => PRIORITY.indexOf(v.technique) + 1 || PRIORITY.length + 1;
@@ -141,41 +126,57 @@ export async function GET({ url, params, request }) {
 	const wanted = (v) => showAll || isFinding(v);
 
 	const continueUrl = (next) => {
-		const u = new URL(`${url.origin}/lookslike/${parsed.ascii}`);
-		for (const key of ['format', 'all', 'dns']) {
-			if (url.searchParams.has(key)) u.searchParams.set(key, url.searchParams.get(key));
-		}
-		u.searchParams.set('from', next);
+		const u = new URL(`${SITE_URL}/lookslike/${parsed.ascii}`);
+		if (url.searchParams.get('format') === 'json') u.searchParams.set('format', 'json');
+		if (showAll) u.searchParams.set('all', '');
+		if (provider === 'google') u.searchParams.set('dns', 'google');
+		u.searchParams.set('from', String(next));
 		return u.toString().replace(/=(&|$)/g, '$1');
 	};
 
 	if (wantsJson) {
-		const { next } = await scan(rows, {
-			from,
-			provider,
-			limit,
-			onResult() {},
-			stopped: () => false
-		});
-		const done = rows.slice(from, next);
-		return json(
-			{
-				domain: parsed.domain,
-				variants: rows.length,
+		try {
+			const { next } = await scanVariants(rows, {
 				from,
-				...summarise(done),
-				next: next < rows.length ? continueUrl(next) : null,
-				results: done.filter(wanted).map((v) => ({
-					domain: v.domain,
-					punycode: v.ascii,
-					technique: v.technique,
-					status: level(v),
-					a: v.a,
-					mx: v.mx
-				}))
-			},
-			{ headers: { 'cache-control': 'no-store' } }
-		);
+				provider,
+				limit,
+				concurrency: CONCURRENCY,
+				stopped: () => request.signal.aborted,
+				signal: request.signal
+			});
+			const done = rows.slice(from, next);
+			return json(
+				{
+					domain: parsed.domain,
+					variants: rows.length,
+					from,
+					...summarise(done),
+					next: next < rows.length ? continueUrl(next) : null,
+					results: done.filter(wanted).map((v) => ({
+						domain: v.domain,
+						punycode: v.ascii,
+						technique: v.technique,
+						status: level(v),
+						a: v.a,
+						mx: v.mx
+					}))
+				},
+				{ headers: { 'cache-control': 'no-store' } }
+			);
+		} catch (e) {
+			console.error(
+				JSON.stringify({
+					level: 'error',
+					event: 'lookslike_scan_error',
+					format: 'json',
+					message: e instanceof Error ? e.message : String(e)
+				})
+			);
+			return json(
+				{ error: 'Scan failed due to an upstream lookup error.' },
+				{ status: 502, headers: { 'cache-control': 'no-store' } }
+			);
+		}
 	}
 
 	// Text: one line per finding, written as soon as it is known.
@@ -197,23 +198,38 @@ export async function GET({ url, params, request }) {
 	};
 
 	const encoder = new TextEncoder();
+	const abortController = new AbortController();
+	const streamSignal =
+		request.signal && typeof AbortSignal.any === 'function'
+			? AbortSignal.any([request.signal, abortController.signal])
+			: abortController.signal;
 	let cancelled = false;
 	const started = Date.now();
 
 	const stream = new ReadableStream({
 		start(controller) {
-			const write = (s) => !cancelled && controller.enqueue(encoder.encode(s));
+			const write = (s) => {
+				if (cancelled) return;
+				try {
+					controller.enqueue(encoder.encode(s));
+				} catch {
+					cancelled = true;
+					abortController.abort();
+				}
+			};
 			write(
 				`lookslike ${parsed.domain}: ${rows.length} variants` +
 					(from ? `, continuing from ${from}` : '') +
 					`, ${provider === 'cf' ? 'Cloudflare' : 'Google'} DNS\n\n`
 			);
-			scan(rows, {
+			scanVariants(rows, {
 				from,
 				provider,
 				limit,
+				concurrency: CONCURRENCY,
 				onResult: (v) => wanted(v) && write(line(v)),
-				stopped: () => cancelled
+				stopped: () => cancelled || streamSignal.aborted,
+				signal: streamSignal
 			})
 				.then(({ next }) => {
 					const s = summarise(rows.slice(from, next));
@@ -228,11 +244,29 @@ export async function GET({ url, params, request }) {
 						);
 					}
 				})
-				.catch((e) => write(`\nscan failed: ${e?.message || e}\n`))
-				.finally(() => !cancelled && controller.close());
+				.catch((e) => {
+					if (cancelled || streamSignal.aborted) return;
+					console.error(
+						JSON.stringify({
+							level: 'error',
+							event: 'lookslike_scan_error',
+							format: 'text',
+							message: e instanceof Error ? e.message : String(e)
+						})
+					);
+					write('\nscan failed: an unexpected lookup error occurred.\n');
+				})
+				.finally(() => {
+					if (!cancelled) {
+						try {
+							controller.close();
+						} catch {}
+					}
+				});
 		},
 		cancel() {
 			cancelled = true;
+			abortController.abort();
 		}
 	});
 

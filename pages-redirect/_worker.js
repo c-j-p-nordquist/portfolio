@@ -8,10 +8,16 @@ export default {
 	fetch(request) {
 		const { pathname, search } = new URL(request.url);
 		const location = `${TARGET}${pathname}${search}`;
+		const body = request.method === 'HEAD' ? null : `Moved permanently to ${location}\n`;
 		// A short body too, since curl doesn't follow redirects without -L.
-		return new Response(`Moved permanently to ${location}\n`, {
+		return new Response(body, {
 			status: 301,
-			headers: { location, 'content-type': 'text/plain; charset=utf-8' }
+			headers: {
+				location,
+				'content-type': 'text/plain; charset=utf-8',
+				'cache-control': 'public, max-age=86400',
+				'x-content-type-options': 'nosniff'
+			}
 		});
 	}
 };

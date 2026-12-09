@@ -8,5 +8,14 @@
 	"compatibility_date": "2026-11-20",
 	// SvelteKit uses AsyncLocalStorage for getRequestEvent()
 	"compatibility_flags": ["nodejs_compat"],
-	"observability": { "enabled": true }
+	// Keep explicit error logging while ensuring /lookslike/<domain> URLs are never
+	// persisted in automatic invocation logs or query strings.
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false
+		}
+	}
 }

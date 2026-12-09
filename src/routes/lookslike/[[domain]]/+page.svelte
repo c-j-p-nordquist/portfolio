@@ -1,9 +1,10 @@
 <script>
 	import { page } from '$app/state';
-	import { SITE_URL, OG_IMAGE, NAME } from '#lib/site.js';
+	import { SITE_URL, OG_IMAGE, NAME, EMAIL } from '#lib/site.js';
 	import { TECHNIQUES, generate, parseDomain } from '#lib/lookalike/variants.js';
 	import {
 		check,
+		createResolverState,
 		query,
 		level,
 		isFinding,
@@ -14,7 +15,7 @@
 
 	const title = 'Lookalike domain scanner';
 	const description =
-		'Find registered typo and lookalike variants of your domain, and which of them are set up for email. Runs in your browser over DNS-over-HTTPS, or from a terminal with curl.';
+		'Find registered typo and lookalike variants of your domain, and which of them are configured to receive email. Runs in your browser over DNS-over-HTTPS, or from a terminal with curl.';
 	const host = SITE_URL.replace(/^https?:\/\//, '');
 
 	// /lookslike/example.se, /lookslike?domain=example.se and /lookslike?example.se all prefill.
@@ -36,8 +37,11 @@
 	let scanned = $state(false);
 	let target = $state('');
 	let copyLabel = $state('Copy as CSV');
+	let liveStatus = $state('');
 	let stop = false;
+	let activeController = null;
 
+	let hasQueryDomain = $derived(Boolean(page.params.domain || preset(page.url, page.params)));
 	let enabledIds = $derived(new Set(TECHNIQUES.filter((t) => enabled[t.id]).map((t) => t.id)));
 	let parsed = $derived(parseDomain(input));
 	let estimate = $derived(parsed.error ? 0 : generate(parsed, enabledIds).length);
@@ -59,10 +63,9 @@
 	);
 
 	const short = (list) =>
-		list.slice(0, 2).join(', ') + (list.length > 2 ? ` +${list.length - 2}` : '');
+		list.slice(0, 2).join(', ') + (list.length > 2 ? `\u00A0+${list.length - 2}` : '');
 
-	async function scan(event) {
-		event.preventDefault();
+	async function startScan() {
 		if (running) return;
 		error = '';
 		if (parsed.error) return void (error = parsed.error);
@@ -70,27 +73,55 @@
 
 		const chosen = provider;
 		const domain = parsed;
+		const resolverState = createResolverState(chosen);
+		activeController = new AbortController();
+		const { signal } = activeController;
 		running = true;
 		stop = false;
 		try {
-			await query(chosen, domain.ascii, 'NS');
+			await query(chosen, domain.ascii, 'NS', fetch, { signal, state: resolverState });
 		} catch {
-			error =
-				'Could not reach a DNS resolver. A browser extension, VPN or company network may be blocking DNS-over-HTTPS.';
+			if (!stop) {
+				error =
+					'Could not reach a DNS resolver. A browser extension, VPN or company network may be blocking DNS-over-HTTPS.';
+			}
 			running = false;
+			activeController = null;
 			return;
 		}
 
 		rows = generate(domain, enabledIds);
 		target = domain.domain;
 		scanned = true;
+		liveStatus = `Checking ${rows.length} variants of ${target}.`;
 		let next = 0;
 		const worker = async () => {
-			while (!stop && next < rows.length) await check(chosen, rows[next++]);
+			while (!stop && next < rows.length) {
+				await check(chosen, rows[next++], fetch, { signal, state: resolverState });
+			}
 		};
 		await Promise.all(Array.from({ length: 8 }, worker));
 		if (stop) rows = rows.filter((v) => v.status !== 'pending');
 		running = false;
+		activeController = null;
+		liveStatus = stop
+			? `Scan stopped after checking ${finished.length} variants of ${target}.`
+			: `Scan complete for ${target}: ${counts.registered} registered, ${counts.web} live, ${counts.mail} set up for email.`;
+	}
+
+	function scan(event) {
+		event.preventDefault();
+		startScan();
+	}
+
+	function stopScan() {
+		stop = true;
+		activeController?.abort();
+	}
+
+	function tryExample() {
+		input = 'nordquist.me';
+		startScan();
 	}
 
 	async function copyCsv() {
@@ -104,11 +135,12 @@
 	}
 
 	function downloadCsv() {
+		const url = URL.createObjectURL(new Blob([toCsv(exportable)], { type: 'text/csv' }));
 		const a = document.createElement('a');
-		a.href = URL.createObjectURL(new Blob([toCsv(exportable)], { type: 'text/csv' }));
+		a.href = url;
 		a.download = `lookalikes-${target}.csv`;
 		a.click();
-		URL.revokeObjectURL(a.href);
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
 </script>
 
@@ -116,12 +148,22 @@
 	<title>{title} · {NAME}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href="{SITE_URL}/lookslike" />
+	{#if hasQueryDomain}
+		<meta name="robots" content="noindex, follow" />
+	{/if}
+	<meta property="og:site_name" content={NAME} />
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content="{SITE_URL}/lookslike" />
 	<meta property="og:image" content={OG_IMAGE} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{NAME} — {title}" />
 	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={title} />
+	<meta name="twitter:description" content={description} />
+	<meta name="twitter:image" content={OG_IMAGE} />
 </svelte:head>
 
 <div class="site-container lookslike">
@@ -132,8 +174,8 @@
 		<h1>Lookalike<br /><span class="accent">domain scanner</span></h1>
 		<p class="ll-lede">
 			Enter a domain to see which typo and lookalike versions of it are already registered, and
-			which of those can send or receive email. The scan runs in your browser; the only requests go
-			to a public DNS resolver.
+			which of those are configured to receive email (and replies). The scan runs in your browser;
+			the only requests go to a public DNS resolver.
 		</p>
 	</header>
 
@@ -148,6 +190,8 @@
 					autocomplete="off"
 					autocapitalize="none"
 					spellcheck="false"
+					aria-invalid={error ? 'true' : undefined}
+					aria-describedby={error ? 'll-error' : undefined}
 				/>
 			</label>
 			<select bind:value={provider} aria-label="DNS resolver">
@@ -155,12 +199,17 @@
 				<option value="google">Google DNS</option>
 			</select>
 			{#if running}
-				<button type="button" class="button secondary" onclick={() => (stop = true)}>Stop</button>
+				<button type="button" class="button secondary" onclick={stopScan}>Stop</button>
 			{:else}
 				<button type="submit" class="button primary">Scan <span aria-hidden="true">→</span></button>
 			{/if}
 		</div>
-		<p class="ll-error" role="alert">{error}</p>
+		{#if !input.trim() && !running}
+			<div class="ll-example">
+				<button type="button" onclick={tryExample}>Try nordquist.me</button>
+			</div>
+		{/if}
+		<p id="ll-error" class="ll-error" role="alert">{error}</p>
 
 		<fieldset>
 			<legend class="eyebrow">
@@ -176,6 +225,8 @@
 			</div>
 		</fieldset>
 	</form>
+
+	<p class="sr-only" aria-live="polite">{liveStatus}</p>
 
 	{#if scanned}
 		<section class="ll-results" aria-label="Scan results">
@@ -208,19 +259,19 @@
 					><input type="checkbox" bind:checked={showAll} /> Show unregistered variants too</label
 				>
 				<div>
-					<button type="button" class="card-pill" onclick={copyCsv}>{copyLabel}</button>
-					<button type="button" class="card-pill" onclick={downloadCsv}>Download CSV</button>
+					<button type="button" onclick={copyCsv}>{copyLabel}</button>
+					<button type="button" onclick={downloadCsv}>Download CSV</button>
 				</div>
 			</div>
 
 			<div class="ll-table">
 				{#if visible.length}
 					<table>
+						<caption class="sr-only">Lookalike domain scan results for {target}</caption>
 						<thead>
 							<tr>
-								<th>Domain</th><th>Status</th><th>Technique</th><th>IP address</th><th
-									>Mail server</th
-								>
+								<th scope="col">Domain</th><th scope="col">Status</th><th scope="col">Technique</th
+								><th scope="col">IP address</th><th scope="col">Mail server</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -249,8 +300,8 @@
 
 			<div class="ll-legend">
 				<p>
-					<span class="ll-pill mail">Email ready</span> has MX records, so it can send and receive mail
-					as that name
+					<span class="ll-pill mail">Email ready</span> has MX records, so it is configured to receive
+					mail (and replies)
 				</p>
 				<p><span class="ll-pill web">Live</span> points to a server</p>
 				<p><span class="ll-pill parked">Registered</span> taken, but points nowhere yet</p>
@@ -264,12 +315,15 @@
 			<h2>Works with curl</h2>
 			<p>
 				The same address answers in plain text when the request doesn't come from a browser. Add
-				<code>?format=json</code> for JSON, or call it with no domain for the options.
+				<code>?format=json</code> for JSON, <code>?list</code> to print every variant for local resolution,
+				or call it with no domain for all options.
 			</p>
 			<pre><code>curl {host}/lookslike/{curlTarget}</code></pre>
 			<p>
-				The terminal version runs the lookups on this site's server instead of in your browser, so
-				the domain you ask about passes through it. Nothing is stored either way.
+				Each terminal request runs up to 45 DNS lookups (highest-probability variants first) and
+				prints a <code>?from=N</code> command to continue — or pipe <code>?list</code> to
+				<code>dig</code> locally for an unlimited scan. The domain passes through this site's server when
+				run from curl, and nothing is stored either way.
 			</p>
 		</div>
 		<div>
@@ -297,6 +351,17 @@
 			</ul>
 		</div>
 	</section>
+
+	<aside class="ll-author" aria-label="About the author">
+		<p>
+			Built by {NAME}, platform &amp; security engineer in Sweden.
+			<a href="/">All projects</a>
+			<span aria-hidden="true">·</span>
+			<a href="/about">About &amp; resume</a>
+			<span aria-hidden="true">·</span>
+			<a href="mailto:{EMAIL}">Email me</a>
+		</p>
+	</aside>
 </div>
 
 <style>
@@ -316,6 +381,16 @@
 		--web-bg: #33290f;
 		--free: #7fd3a4;
 		--free-bg: #17301f;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .lookslike {
+			--mail: #ff9684;
+			--mail-bg: #3b1f1a;
+			--web: #efb65c;
+			--web-bg: #33290f;
+			--free: #7fd3a4;
+			--free-bg: #17301f;
+		}
 	}
 	code,
 	pre,
@@ -377,6 +452,29 @@
 	.ll-row .button {
 		height: 46px;
 		cursor: pointer;
+	}
+	.ll-example {
+		display: flex;
+		align-items: center;
+		margin-top: -8px;
+	}
+	.ll-example button {
+		display: inline-block;
+		padding: 6px 12px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: transparent;
+		font-size: 13px;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.ll-example button:hover {
+		border-color: var(--blue);
+		color: var(--blue);
+	}
+	.ll-example button:focus-visible {
+		outline: 2px solid var(--blue);
+		outline-offset: 3px;
 	}
 	.ll-error {
 		color: var(--mail);
@@ -477,7 +575,22 @@
 		gap: 8px;
 	}
 	.ll-toolbar button {
+		display: inline-block;
+		padding: 6px 12px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: transparent;
+		font-size: 13px;
+		color: var(--muted);
 		cursor: pointer;
+	}
+	.ll-toolbar button:hover {
+		border-color: var(--blue);
+		color: var(--blue);
+	}
+	.ll-toolbar button:focus-visible {
+		outline: 2px solid var(--blue);
+		outline-offset: 3px;
 	}
 
 	.ll-table {
@@ -524,7 +637,8 @@
 	.rec {
 		font-size: 13px;
 		color: var(--muted);
-		word-break: break-all;
+		overflow-wrap: anywhere;
+		word-break: normal;
 	}
 	.tech {
 		color: var(--muted);
@@ -589,9 +703,6 @@
 		font-size: 26px;
 		color: var(--ink);
 	}
-	.ll-notes p + p {
-		margin-top: 14px;
-	}
 	.ll-notes pre {
 		margin: 18px 0;
 		padding: 14px 16px;
@@ -612,6 +723,28 @@
 		gap: 12px;
 		padding-left: 18px;
 		list-style: square;
+	}
+
+	.ll-author {
+		margin-top: 56px;
+		padding-top: 24px;
+		border-top: 1px solid var(--line);
+		font-size: 14px;
+		line-height: 1.6;
+		color: var(--muted);
+	}
+	.ll-author a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-color: var(--line);
+		text-underline-offset: 3px;
+	}
+	.ll-author a:hover {
+		color: var(--blue);
+		text-decoration-color: var(--blue);
+	}
+	.ll-author span[aria-hidden='true'] {
+		margin-inline: 6px;
 	}
 
 	@media (max-width: 860px) {

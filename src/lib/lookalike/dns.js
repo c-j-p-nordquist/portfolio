@@ -6,27 +6,90 @@ const RESOLVERS = {
 	google: (n, t) => `https://dns.google/resolve?name=${encodeURIComponent(n)}&type=${t}`
 };
 
-async function queryOnce(provider, name, type, fetchFn) {
+export const PER_VARIANT = 3; // NS, then A and MX when the name is registered.
+
+const otherProvider = (p) => (p === 'cf' ? 'google' : 'cf');
+
+export function createResolverState(provider = 'cf') {
+	return {
+		primary: provider === 'google' ? 'google' : 'cf',
+		failedOver: false
+	};
+}
+
+function createQuerySignal(timeoutMs, externalSignal) {
 	const ctl = new AbortController();
-	const timer = setTimeout(() => ctl.abort(), 7000);
+	const timer = setTimeout(
+		() => ctl.abort(new DOMException('DNS lookup timed out', 'TimeoutError')),
+		timeoutMs
+	);
+
+	if (!externalSignal) {
+		return { signal: ctl.signal, cleanup: () => clearTimeout(timer) };
+	}
+	if (typeof AbortSignal.any === 'function') {
+		return {
+			signal: AbortSignal.any([externalSignal, ctl.signal]),
+			cleanup: () => clearTimeout(timer)
+		};
+	}
+	if (externalSignal.aborted) {
+		clearTimeout(timer);
+		ctl.abort(externalSignal.reason);
+		return { signal: ctl.signal, cleanup: () => {} };
+	}
+	const onAbort = () => ctl.abort(externalSignal.reason);
+	externalSignal.addEventListener('abort', onAbort, { once: true });
+	return {
+		signal: ctl.signal,
+		cleanup: () => {
+			clearTimeout(timer);
+			externalSignal.removeEventListener('abort', onAbort);
+		}
+	};
+}
+
+async function queryOnce(provider, name, type, fetchFn, externalSignal) {
+	if (externalSignal?.aborted) {
+		throw externalSignal.reason || new DOMException('Aborted', 'AbortError');
+	}
+	const { signal, cleanup } = createQuerySignal(7000, externalSignal);
 	try {
 		const res = await fetchFn(RESOLVERS[provider](name, type), {
 			headers: { accept: 'application/dns-json' },
-			signal: ctl.signal
+			signal
 		});
 		if (!res.ok) throw new Error('HTTP ' + res.status);
 		return await res.json();
 	} finally {
-		clearTimeout(timer);
+		cleanup();
 	}
 }
 
-/** One DNS question; falls back to the other resolver if the chosen one fails. */
-export async function query(provider, name, type, fetchFn = fetch) {
+/**
+ * One DNS question; falls back to the other resolver if the chosen one fails.
+ * When `options.state` is provided, a successful failover flips the scan onto the
+ * secondary resolver so a degraded primary does not double subrequests on every query.
+ */
+export async function query(provider, name, type, fetchFn = fetch, options = {}) {
+	const { signal, state } = options;
+	const active = state
+		? state.failedOver
+			? otherProvider(state.primary)
+			: state.primary
+		: provider;
 	try {
-		return await queryOnce(provider, name, type, fetchFn);
-	} catch {
-		return await queryOnce(provider === 'cf' ? 'google' : 'cf', name, type, fetchFn);
+		return await queryOnce(active, name, type, fetchFn, signal);
+	} catch (err) {
+		if (signal?.aborted || err?.code === 'LOOKUP_LIMIT') throw err;
+		if (state) {
+			if (state.failedOver) throw err;
+			const fallback = otherProvider(state.primary);
+			const res = await queryOnce(fallback, name, type, fetchFn, signal);
+			state.failedOver = true;
+			return res;
+		}
+		return await queryOnce(otherProvider(provider), name, type, fetchFn, signal);
 	}
 }
 
@@ -38,23 +101,84 @@ function classify(ns) {
 }
 
 /** Fills in status, A and MX records on a variant. One query if unregistered, three if not. */
-export async function check(provider, v, fetchFn = fetch) {
+export async function check(provider, v, fetchFn = fetch, options = {}) {
+	const { signal } = options;
 	try {
-		v.status = classify(await query(provider, v.ascii, 'NS', fetchFn));
-		if (v.status === 'registered') {
-			const [a, mx] = await Promise.all([
-				query(provider, v.ascii, 'A', fetchFn),
-				query(provider, v.ascii, 'MX', fetchFn)
+		v.status = classify(await query(provider, v.ascii, 'NS', fetchFn, options));
+		if (v.status === 'registered' && !signal?.aborted) {
+			const [aRes, mxRes] = await Promise.allSettled([
+				query(provider, v.ascii, 'A', fetchFn, options),
+				query(provider, v.ascii, 'MX', fetchFn, options)
 			]);
-			v.a = (a.Answer || []).filter((r) => r.type === 1).map((r) => r.data);
-			v.mx = (mx.Answer || [])
-				.filter((r) => r.type === 15)
-				.map((r) => String(r.data).split(/\s+/).pop().replace(/\.$/, ''))
-				.filter(Boolean);
+			if (aRes.status === 'fulfilled') {
+				v.a = (aRes.value.Answer || []).filter((r) => r.type === 1).map((r) => r.data);
+			}
+			if (mxRes.status === 'fulfilled') {
+				v.mx = (mxRes.value.Answer || [])
+					.filter((r) => r.type === 15)
+					.map((r) => String(r.data).split(/\s+/).pop().replace(/\.$/, ''))
+					.filter(Boolean);
+			}
 		}
 	} catch {
-		v.status = 'unknown';
+		if (!signal?.aborted && v.status === 'pending') v.status = 'unknown';
 	}
+}
+
+/**
+ * Checks rows[from..] concurrently until done, stopped/aborted, or the hard lookup limit
+ * is reached. Enforces `used < limit` inside every fetch so fallback retries can never
+ * exceed the Cloudflare Workers subrequest budget.
+ */
+export async function scanVariants(
+	rows,
+	{
+		from = 0,
+		provider = 'cf',
+		limit = Infinity,
+		concurrency = 6,
+		onResult = () => {},
+		stopped = () => false,
+		signal,
+		fetchFn = fetch
+	} = {}
+) {
+	let next = from;
+	let used = 0;
+	let reserved = 0;
+	const state = createResolverState(provider);
+
+	const worker = async () => {
+		while (
+			!stopped() &&
+			!signal?.aborted &&
+			next < rows.length &&
+			used + reserved + PER_VARIANT <= limit
+		) {
+			const v = rows[next++];
+			let held = PER_VARIANT;
+			reserved += held;
+			const counted = (input, init) => {
+				if (used >= limit) {
+					const err = new Error('Lookup limit reached');
+					err.code = 'LOOKUP_LIMIT';
+					return Promise.reject(err);
+				}
+				used++;
+				if (held > 0) {
+					held--;
+					reserved--;
+				}
+				return fetchFn(input, init);
+			};
+			await check(provider, v, counted, { signal, state });
+			reserved -= held;
+			if (!stopped() && !signal?.aborted) onResult(v);
+		}
+	};
+	await Promise.all(Array.from({ length: concurrency }, worker));
+
+	return { next, used, failedOver: state.failedOver };
 }
 
 export function level(v) {

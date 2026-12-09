@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /lookslike/
+Disallow: /lookslike?
 
 Sitemap: https://philipnordquist.com/sitemap.xml
