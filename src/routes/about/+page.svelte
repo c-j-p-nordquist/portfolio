@@ -16,6 +16,8 @@
 	<title>About · {NAME}</title>
 	<meta name="description" content={profile.description} />
 	<link rel="canonical" href={canonicalUrl} />
+	<meta property="og:site_name" content={NAME} />
+	<meta property="og:locale" content="en_GB" />
 	<meta property="og:title" content="About {NAME}" />
 	<meta property="og:description" content={profile.description} />
 	<meta property="og:type" content="profile" />
@@ -23,6 +25,7 @@
 	<meta property="og:image" content={OG_IMAGE} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="About {NAME}" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="About {NAME}" />
 	<meta name="twitter:description" content={profile.description} />
@@ -42,8 +45,8 @@
 						class="button primary"
 						href="/files/pn_resume_26.pdf"
 						target="_blank"
-						rel="noopener noreferrer">Resume (PDF) ↗</a
-					><a class="text-link" href="mailto:{EMAIL}">Email ↗</a>
+						rel="noopener noreferrer">Resume (PDF) <span aria-hidden="true">↗</span></a
+					><a class="text-link" href="mailto:{EMAIL}">Email</a>
 				</div>
 			</div>
 		</div>
@@ -52,20 +55,24 @@
 		<div class="experience-label">
 			<p class="eyebrow">Career</p>
 			<h2>Experience</h2>
-			<a class="text-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a
+			<a class="text-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
+				>GitHub <span aria-hidden="true">↗</span></a
 			><a class="text-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer"
-				>LinkedIn ↗</a
+				>LinkedIn <span aria-hidden="true">↗</span></a
 			>
 		</div>
 		<div class="career-list">
 			{#each workHistory as job, i}<article class="career-entry">
 					<div class="career-top">
 						<h3>{job.company}</h3>
-						<span class="eyebrow">{job.period}</span>
+						<span class="eyebrow">
+							{job.period}{#if job.location}{' '}<span aria-hidden="true">·</span
+								>{' '}{job.location}{/if}
+						</span>
 					</div>
 					<h4>{job.position}</h4>
 					<p>{job.description}</p>
-					{#if job.highlights.length}<details open={i < 2}>
+					{#if job.highlights.length}<details open={i < 3}>
 							<summary>Selected contributions <span aria-hidden="true">+</span></summary>
 							<ul>
 								{#each job.highlights as highlight}<li>{highlight}</li>{/each}
@@ -87,7 +94,7 @@
 	</section>
 	<section class="section-block profile-bottom">
 		<div>
-			<p class="eyebrow">Education</p>
+			<h2 class="eyebrow">Education</h2>
 			{#each education as edu}<article class="education-entry">
 					<span class="eyebrow">{edu.period}</span>
 					<h3>{edu.institution}</h3>
@@ -95,17 +102,21 @@
 				</article>{/each}
 		</div>
 		<div>
-			<p class="eyebrow">Languages</p>
+			<h2 class="eyebrow">Languages</h2>
 			<div class="profile-languages">
 				<p>{languages}</p>
 			</div>
-			<p class="eyebrow profile-projects-label">Projects</p>
+			<h2 class="eyebrow profile-projects-label">Projects</h2>
 			<div class="profile-project">
 				<p>
-					Side projects I build outside of work get a short write-up on the <a
-						class="inline-link"
-						href="/">home page</a
-					>.
+					Selected builds outside work:
+					<a class="inline-link" href="/projects/gitops-bootstrap">Hardened GitOps bootstrap</a>
+					(signed Argo CD installs &amp; cluster audits in Go),
+					<a class="inline-link" href="/projects/beam">Beam</a>
+					(zero-knowledge browser sharing), and
+					<a class="inline-link" href="/lookslike">Lookslike</a>
+					(phishing-domain DNS scanner).
+					<a class="inline-link" href="/#projects">See all projects</a>.
 				</p>
 			</div>
 		</div>
@@ -116,7 +127,7 @@
 				<h2>Get in touch</h2>
 				<p>Email is the best way to reach me.</p>
 			</div>
-			<a class="contact-link" href="mailto:{EMAIL}">{EMAIL} <span aria-hidden="true">↗</span></a>
+			<a class="contact-link" href="mailto:{EMAIL}">{EMAIL}</a>
 		</div>
 	</section>
 </div>

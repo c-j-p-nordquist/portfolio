@@ -1,4 +1,6 @@
 <script>
+	import { onDestroy } from 'svelte';
+
 	const CHARACTERS = [
 		{
 			char: '山',
@@ -12,12 +14,13 @@
 				'M 56 102 L 72 74 L 86 96',
 				'M 118 88 L 136 56 L 154 90'
 			],
-			accent: '#304fe5',
+			accent: '#b3241b',
 			words: [
 				{ hanzi: '高山', reading: 'gāoshān · gou1 saan1', gloss: 'high mountain' },
 				{ hanzi: '火山', reading: 'huǒshān · fo2 saan1', gloss: 'volcano' }
 			],
-			sentence: '山上有高高的樹。 (Tall trees grow on the mountain.)'
+			sentenceZh: '山上有高高的樹。',
+			sentenceEn: 'Tall trees grow on the mountain.'
 		},
 		{
 			char: '火',
@@ -35,12 +38,13 @@
 				'M 100 32 C 134 68, 156 102, 140 142 C 130 162, 70 162, 60 142 C 44 102, 66 68, 100 32 Z',
 				'M 100 78 C 116 98, 122 118, 112 140 C 106 150, 94 150, 88 140 C 78 118, 84 98, 100 78 Z'
 			],
-			accent: '#d9532f',
+			accent: '#c43e1c',
 			words: [
 				{ hanzi: '火花', reading: 'huǒhuā · fo2 faa1', gloss: 'spark' },
 				{ hanzi: '火車', reading: 'huǒchē · fo2 ce1', gloss: 'train' }
 			],
-			sentence: '小小火花亮晶晶。 (Tiny sparks shine brightly.)'
+			sentenceZh: '小小火花亮晶晶。',
+			sentenceEn: 'Tiny sparks shine brightly.'
 		},
 		{
 			char: '木',
@@ -59,42 +63,65 @@
 				'M 100 112 L 74 90 M 100 104 L 128 84',
 				'M 100 34 C 64 34, 48 64, 64 90 C 48 106, 70 126, 100 120 C 130 126, 152 106, 136 90 C 152 64, 136 34, 100 34 Z'
 			],
-			accent: '#2b7a4b',
+			accent: '#2b6e44',
 			words: [
 				{ hanzi: '樹木', reading: 'shùmù · syu6 muk6', gloss: 'trees' },
 				{ hanzi: '木頭', reading: 'mùtou · muk6 tau4', gloss: 'wood / log' }
 			],
-			sentence: '小鳥在木頭上唱歌。 (A little bird sings on the log.)'
+			sentenceZh: '小鳥在木頭上唱歌。',
+			sentenceEn: 'A little bird sings on the log.'
 		}
 	];
 
-	let selectedIdx = $state(0);
+	// Default to 火 (Fire) so the interactive preview complements the 山 screenshots below.
+	let selectedIdx = $state(1);
 	let strokeStep = $state(0);
 	let soundEnabled = $state(true);
+	let audioCtx = null;
 
 	let active = $derived(CHARACTERS[selectedIdx]);
 	let isRevealed = $derived(strokeStep >= active.strokes.length);
 
+	function getAudioContext() {
+		if (typeof window === 'undefined') return null;
+		const Ctx = window.AudioContext || window.webkitAudioContext;
+		if (!Ctx) return null;
+		if (!audioCtx || audioCtx.state === 'closed') {
+			audioCtx = new Ctx();
+		}
+		if (audioCtx.state === 'suspended') {
+			audioCtx.resume().catch(() => {});
+		}
+		return audioCtx;
+	}
+
+	onDestroy(() => {
+		if (audioCtx && audioCtx.state !== 'closed') {
+			audioCtx.close().catch(() => {});
+		}
+		audioCtx = null;
+	});
+
 	function playNote(freq, isChord = false) {
-		if (!soundEnabled || typeof window === 'undefined') return;
+		if (!soundEnabled) return;
 		try {
-			const Ctx = window.AudioContext || window.webkitAudioContext;
-			if (!Ctx) return;
-			const ctx = new Ctx();
+			const ctx = getAudioContext();
+			if (!ctx) return;
 			const freqs = isChord ? [freq, freq * 1.25, freq * 1.5] : [freq];
 
 			freqs.forEach((f, idx) => {
 				const osc = ctx.createOscillator();
 				const gain = ctx.createGain();
 				osc.type = 'sine';
-				osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.06);
-				gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.06);
-				gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + idx * 0.06 + 0.03);
-				gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.06 + 0.55);
+				const startAt = ctx.currentTime + idx * 0.06;
+				osc.frequency.setValueAtTime(f, startAt);
+				gain.gain.setValueAtTime(0.001, startAt);
+				gain.gain.exponentialRampToValueAtTime(0.11, startAt + 0.03);
+				gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.55);
 				osc.connect(gain);
 				gain.connect(ctx.destination);
-				osc.start(ctx.currentTime + idx * 0.06);
-				osc.stop(ctx.currentTime + idx * 0.06 + 0.58);
+				osc.start(startAt);
+				osc.stop(startAt + 0.58);
 			});
 		} catch {
 			// Ignore audio context restrictions
@@ -118,6 +145,7 @@
 </script>
 
 <div
+	id="demo"
 	class="ink-specimen"
 	role="region"
 	aria-label="Interactive stroke-to-meaning demo for Ink Magic"
@@ -125,21 +153,23 @@
 	<div class="ink-header">
 		<div>
 			<p class="eyebrow">
-				Try it <span aria-hidden="true">/</span> Practice grid &amp; reveal
+				Interactive preview <span aria-hidden="true">/</span> Practice grid &amp; reveal
 			</p>
 			<p class="ink-sub">
-				Tap the 米字格 grid to write each stroke. After the last one, the ink turns into a drawing.
+				Click or tap the <span lang="zh-Hant">米字格</span> grid to write each stroke. After the last
+				one, the ink turns into a drawing.
 			</p>
 		</div>
-		<div class="ink-tabs">
+		<div class="ink-tabs" role="group" aria-label="Select character">
 			{#each CHARACTERS as item, idx}
 				<button
 					type="button"
 					class="char-tab"
 					class:active={selectedIdx === idx}
+					aria-pressed={selectedIdx === idx}
 					onclick={() => selectCharacter(idx)}
 				>
-					<span class="tab-hanzi">{item.char}</span>
+					<span class="tab-hanzi" lang="zh-Hant">{item.char}</span>
 					<span class="tab-meaning">{item.meaning}</span>
 				</button>
 			{/each}
@@ -195,9 +225,9 @@
 					</g>
 				{/if}
 			</svg>
-			<span class="stage-prompt eyebrow">
+			<span class="stage-prompt eyebrow" aria-live="polite">
 				{#if isRevealed}
-					★ Revealed {active.meaning} · Tap to trace again
+					<span aria-hidden="true">★</span> Revealed {active.meaning} · Tap to trace again
 				{:else}
 					Stroke {strokeStep} / {active.strokes.length} · Tap grid to write next stroke
 				{/if}
@@ -206,9 +236,9 @@
 
 		<div class="ink-details">
 			<div class="char-meta">
-				<span class="big-char">{active.char}</span>
+				<span class="big-char" lang="zh-Hant">{active.char}</span>
 				<div>
-					<h4>{active.meaning}</h4>
+					<h3>{active.meaning}</h3>
 					<p class="eyebrow">
 						Mandarin: {active.pinyin} <span aria-hidden="true">/</span> Cantonese: {active.jyutping}
 					</p>
@@ -220,8 +250,8 @@
 				<div class="vocab-cards">
 					{#each active.words as w}
 						<div class="vocab-card" class:unlocked={isRevealed}>
-							<span class="vocab-hanzi">{w.hanzi}</span>
-							<div>
+							<span class="vocab-hanzi" lang="zh-Hant">{w.hanzi}</span>
+							<div class="vocab-meta">
 								<div class="vocab-gloss">{w.gloss}</div>
 								<div class="vocab-reading">{w.reading}</div>
 							</div>
@@ -230,14 +260,18 @@
 				</div>
 			</div>
 
-			<p class="example-sentence">{active.sentence}</p>
+			<p class="example-sentence">
+				<span lang="zh-Hant">{active.sentenceZh}</span> ({active.sentenceEn})
+			</p>
 
 			<div class="ink-actions">
 				<button type="button" class="stroke-btn" onclick={advanceStroke}>
 					{#if isRevealed}
-						Practice {active.char} again ↺
+						Practice <span lang="zh-Hant">{active.char}</span> again
+						<span aria-hidden="true">↺</span>
 					{:else}
-						Write stroke {strokeStep + 1} of {active.strokes.length} →
+						Write stroke {strokeStep + 1} of {active.strokes.length}
+						<span aria-hidden="true">→</span>
 					{/if}
 				</button>
 			</div>
@@ -248,10 +282,16 @@
 <style>
 	.ink-specimen {
 		margin-block: 2.2em;
+		scroll-margin-top: 24px;
 		border: 1px solid var(--line);
 		border-radius: 6px;
 		background: var(--panel);
 		overflow: hidden;
+	}
+	@media (min-width: 1120px) {
+		.ink-specimen {
+			margin-inline: -120px;
+		}
 	}
 	.ink-header {
 		padding: 18px 20px;
@@ -264,8 +304,9 @@
 	}
 	.ink-sub {
 		font-size: 14px;
+		line-height: 1.5;
 		color: var(--muted);
-		margin-top: 2px !important;
+		margin-top: 4px !important;
 	}
 	.ink-tabs {
 		display: flex;
@@ -273,11 +314,10 @@
 		gap: 8px;
 	}
 	.char-tab {
-		font:
-			12px/1 'Geist Mono',
-			ui-monospace,
-			monospace;
-		padding: 7px 11px;
+		font-family: var(--body-font);
+		font-size: 13px;
+		line-height: 1;
+		padding: 8px 12px;
 		border-radius: 4px;
 		border: 1px solid var(--line);
 		background: var(--paper);
@@ -298,8 +338,8 @@
 		color: var(--muted);
 	}
 	.tab-hanzi {
-		font-size: 15px;
-		font-weight: 600;
+		font-size: 16px;
+		font-weight: 700;
 	}
 	.ink-body {
 		padding: 22px 20px;
@@ -380,13 +420,14 @@
 		stroke-linejoin: round;
 	}
 	.stage-prompt {
-		font-size: 10px;
+		font-size: 11px;
 		text-align: center;
 	}
 	.ink-details {
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
+		min-width: 0;
 	}
 	.char-meta {
 		display: flex;
@@ -394,14 +435,16 @@
 		gap: 14px;
 	}
 	.big-char {
-		font-size: 38px;
+		font-size: 40px;
 		line-height: 1;
-		font-weight: 600;
+		font-weight: 700;
 		color: var(--blue);
+		flex-shrink: 0;
 	}
-	.char-meta h4 {
-		font-size: 18px;
-		font-weight: 500;
+	.char-meta h3 {
+		font-family: var(--body-font);
+		font-size: 20px;
+		font-weight: 700;
 		margin: 0 0 2px;
 	}
 	.vocab-cards {
@@ -411,14 +454,14 @@
 		margin-top: 6px;
 	}
 	.vocab-card {
-		padding: 10px 12px;
+		padding: 10px 14px;
 		border-radius: 4px;
 		border: 1px solid var(--line);
 		background: var(--paper);
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		opacity: 0.65;
+		opacity: 0.72;
 		transition:
 			opacity 0.25s,
 			border-color 0.25s;
@@ -428,42 +471,52 @@
 		border-color: var(--blue);
 	}
 	.vocab-hanzi {
-		font-size: 20px;
-		font-weight: 600;
+		font-size: 22px;
+		font-weight: 700;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+	.vocab-meta {
+		min-width: 0;
 	}
 	.vocab-gloss {
-		font-size: 13px;
-		font-weight: 500;
+		font-size: 13.5px;
+		font-weight: 600;
 	}
 	.vocab-reading {
 		font:
-			11px/1.3 'Geist Mono',
+			11px/1.35 'Geist Mono',
 			ui-monospace,
 			monospace;
 		color: var(--muted);
 	}
 	.example-sentence {
-		font-size: 14px !important;
+		font-size: 14.5px !important;
 		color: var(--muted);
 		margin: 0 !important;
 	}
 	.stroke-btn {
-		font:
-			12px/1 'Geist Mono',
-			ui-monospace,
-			monospace;
-		padding: 10px 14px;
+		font-family: var(--body-font);
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1;
+		padding: 11px 16px;
 		border-radius: 4px;
 		background: var(--blue);
 		color: #fff;
 		border: 0;
 		cursor: pointer;
 	}
-	@media (max-width: 640px) {
-		.ink-body {
+	.stroke-btn:hover {
+		filter: brightness(0.92);
+	}
+	@media (max-width: 860px) {
+		.vocab-cards {
 			grid-template-columns: 1fr;
 		}
-		.vocab-cards {
+	}
+	@media (max-width: 640px) {
+		.ink-body {
 			grid-template-columns: 1fr;
 		}
 	}

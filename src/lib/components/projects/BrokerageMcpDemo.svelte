@@ -54,7 +54,8 @@
   "max_loss_at_stop": "$928.00 (0.74% NLV)",
   "status": "advisory_only"
 }`,
-			gateNote: 'Pure calculation: returns sizing bounds without touching IBKR orders.'
+			gateNote:
+				'Pure calculation: returns the same sizing bounds in both modes; only submit_order() gates live staging.'
 		},
 		{
 			id: 'submit_order',
@@ -96,15 +97,20 @@
 	let active = $derived(TOOLS[activeIdx]);
 </script>
 
-<div class="mcp-specimen" role="region" aria-label="Interactive MCP tool boundary inspector">
+<div
+	id="demo"
+	class="mcp-specimen"
+	role="region"
+	aria-label="Interactive MCP tool boundary inspector"
+>
 	<div class="mcp-header">
 		<div>
 			<p class="eyebrow">
-				Try it <span aria-hidden="true">/</span> Tool boundary &amp; dry-run gate
+				Interactive preview <span aria-hidden="true">/</span> Tool boundary &amp; dry-run gate
 			</p>
 			<p class="mcp-sub">
-				Three of the twelve tools: one reads the account, one calculates a position size, one
-				submits an order.
+				Three of the twelve tools: read-only <code>position_size()</code> returns the same
+				calculation in both modes, while <code>submit_order()</code> switches to human-gated live staging.
 			</p>
 		</div>
 		<div class="mode-switch" role="group" aria-label="Broker mode">
@@ -112,6 +118,7 @@
 				type="button"
 				class="mode-btn"
 				class:active={mode === 'demo'}
+				aria-pressed={mode === 'demo'}
 				onclick={() => (mode = 'demo')}
 			>
 				MODE=demo
@@ -120,6 +127,7 @@
 				type="button"
 				class="mode-btn"
 				class:active={mode === 'live'}
+				aria-pressed={mode === 'live'}
 				onclick={() => (mode = 'live')}
 			>
 				MODE=live
@@ -127,12 +135,13 @@
 		</div>
 	</div>
 
-	<div class="tool-tabs">
+	<div class="tool-tabs" role="group" aria-label="Select MCP tool">
 		{#each TOOLS as t, idx}
 			<button
 				type="button"
 				class="tool-tab"
 				class:active={activeIdx === idx}
+				aria-pressed={activeIdx === idx}
 				onclick={() => (activeIdx = idx)}
 			>
 				<span class="tool-name">{t.label}</span>
@@ -162,7 +171,7 @@
 			<pre class="mcp-code"><code
 					>{mode === 'demo' ? active.responseDemo : active.responseLive}</code
 				></pre>
-			<p class="gate-banner">
+			<p class="gate-banner" aria-live="polite">
 				<span class="gate-dot" class:live={mode === 'live'} aria-hidden="true"></span>
 				{active.gateNote}
 			</p>
@@ -173,10 +182,16 @@
 <style>
 	.mcp-specimen {
 		margin-block: 2.2em;
+		scroll-margin-top: 24px;
 		border: 1px solid var(--line);
 		border-radius: 6px;
 		background: var(--panel);
 		overflow: hidden;
+	}
+	@media (min-width: 1120px) {
+		.mcp-specimen {
+			margin-inline: -120px;
+		}
 	}
 	.mcp-header {
 		padding: 18px 20px;
@@ -187,10 +202,15 @@
 		align-items: center;
 		gap: 14px;
 	}
+	.mcp-header > div:first-child {
+		flex: 1 1 360px;
+		min-width: 0;
+	}
 	.mcp-sub {
 		font-size: 14px;
+		line-height: 1.5;
 		color: var(--muted);
-		margin-top: 2px !important;
+		margin-top: 4px !important;
 	}
 	.mode-switch {
 		display: inline-flex;
@@ -198,13 +218,14 @@
 		border-radius: 4px;
 		overflow: hidden;
 		background: var(--paper);
+		flex-shrink: 0;
 	}
 	.mode-btn {
 		font:
 			11px/1 'Geist Mono',
 			ui-monospace,
 			monospace;
-		padding: 8px 11px;
+		padding: 9px 12px;
 		border: 0;
 		background: transparent;
 		color: var(--muted);
@@ -256,7 +277,7 @@
 	.mcp-grid {
 		padding: 20px;
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.22fr);
 		gap: 20px;
 	}
 	.mcp-pane {
@@ -266,7 +287,7 @@
 		min-width: 0;
 	}
 	.pane-label {
-		font-size: 10px;
+		font-size: 11px;
 	}
 	.mcp-code {
 		margin: 0 !important;
@@ -276,7 +297,7 @@
 		background: var(--paper) !important;
 		color: var(--ink) !important;
 		font:
-			12.5px/1.55 'Geist Mono',
+			12px/1.55 'Geist Mono',
 			ui-monospace,
 			monospace !important;
 		overflow-x: auto;
@@ -287,29 +308,32 @@
 		flex-direction: column;
 		gap: 8px;
 	}
-	.check-list {
+	.mcp-specimen .check-list {
 		margin: 0;
 		padding: 0;
+		border: 0;
 		list-style: none;
 		font-size: 13.5px;
 		line-height: 1.5;
 	}
-	.check-list li {
-		padding-left: 0 !important;
+	.mcp-specimen .check-list li {
+		border: 0;
+		padding: 0;
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
 	}
-	.check-list li::before {
-		content: none !important;
+	.mcp-specimen .check-list li::before {
+		content: none;
 	}
-	.check-list li + li {
+	.mcp-specimen .check-list li + li {
 		margin-top: 6px;
 	}
 	.check-mark {
 		color: var(--blue);
 		font-family: 'Geist Mono', ui-monospace, monospace;
 		font-weight: 600;
+		flex-shrink: 0;
 	}
 	.gate-banner {
 		margin: 4px 0 0 !important;
@@ -334,6 +358,11 @@
 	.gate-dot.live {
 		background: #d96b43;
 	}
+	@media (max-width: 960px) {
+		.mcp-grid {
+			grid-template-columns: 1fr;
+		}
+	}
 	@media (max-width: 720px) {
 		.tool-tabs {
 			grid-template-columns: 1fr;
@@ -342,8 +371,8 @@
 			border-right: 0;
 			border-bottom: 1px solid var(--line);
 		}
-		.mcp-grid {
-			grid-template-columns: 1fr;
+		.tool-tab:last-child {
+			border-bottom: 0;
 		}
 	}
 </style>

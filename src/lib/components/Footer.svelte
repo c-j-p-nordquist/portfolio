@@ -24,6 +24,6 @@
 		</div>
 		<span>{COMPANY_NAME} <span aria-hidden="true">·</span> Org.nr {ORG_NUMBER}</span><span
 			>{time ? `Mantorp, Sweden · ${time} local` : 'Mantorp, Sweden'}</span
-		><a href="#main-content">Back to top ↑</a>
+		><a href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
 	</div>
 </footer>

@@ -1,6 +1,4 @@
 <script>
-	import { onMount } from 'svelte';
-
 	const COLS = 9;
 	const ROWS = 5;
 	const START = { r: 2, c: 0 };
@@ -19,7 +17,7 @@
 	let towers = $state(new Set(DEFAULT_TOWERS));
 	let waveActive = $state(false);
 	let foeStep = $state(0);
-	let statusNote = $state('Click any tile to place or remove a firepot or a tower.');
+	let statusNote = $state('Click or tap any tile to place or remove a firepot or a tower.');
 
 	function key(r, c) {
 		return `${r},${c}`;
@@ -132,8 +130,16 @@
 
 	function sendWave() {
 		if (waveActive || walkPath.length === 0) return;
+		if (
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		) {
+			statusNote = `Wave checked (reduced motion): walkers take ${walkPath.length} tiles; jumpers take ${leapPath.length} tiles with ${leaps} ${leaps === 1 ? 'leap' : 'leaps'}.`;
+			return;
+		}
 		waveActive = true;
 		foeStep = 0;
+		statusNote = 'Wave crossing the moor…';
 	}
 
 	function resetBoard() {
@@ -141,17 +147,20 @@
 		towers = new Set(DEFAULT_TOWERS);
 		waveActive = false;
 		foeStep = 0;
-		statusNote = 'Reset.';
+		statusNote = 'Reset to the default maze.';
 	}
 
-	onMount(() => {
+	// Only run the animation timer while a wave is actively stepping across the board.
+	$effect(() => {
+		if (!waveActive) return;
 		const id = setInterval(() => {
-			if (!waveActive) return;
-			if (foeStep < Math.max(walkPath.length, leapPath.length) + 2) {
+			const maxSteps = Math.max(walkPath.length, leapPath.length) + 2;
+			if (foeStep < maxSteps) {
 				foeStep += 1;
 			} else {
 				waveActive = false;
 				foeStep = 0;
+				statusNote = `Wave complete: walkers took ${walkPath.length} tiles; jumpers took ${leapPath.length} tiles with ${leaps} ${leaps === 1 ? 'leap' : 'leaps'}.`;
 			}
 		}, 240);
 		return () => clearInterval(id);
@@ -159,6 +168,7 @@
 </script>
 
 <div
+	id="demo"
 	class="specimen-card"
 	role="region"
 	aria-label="Interactive pathfinding demo for Where the Light Holds"
@@ -166,7 +176,7 @@
 	<div class="specimen-header">
 		<div>
 			<p class="eyebrow">
-				Try it <span aria-hidden="true">/</span> Walkers and jumpers
+				Interactive preview <span aria-hidden="true">/</span> Walkers and jumpers
 			</p>
 			<p class="specimen-sub">
 				Walkers go round firepots. Jumpers leap them when the way round is longer. Only a tower
@@ -178,6 +188,7 @@
 				type="button"
 				class="spec-chip"
 				class:active={tool === 'firepot'}
+				aria-pressed={tool === 'firepot'}
 				onclick={() => (tool = 'firepot')}
 			>
 				<span class="dot pot-dot" aria-hidden="true"></span> Firepot
@@ -186,12 +197,14 @@
 				type="button"
 				class="spec-chip"
 				class:active={tool === 'tower'}
+				aria-pressed={tool === 'tower'}
 				onclick={() => (tool = 'tower')}
 			>
 				<span class="dot tower-dot" aria-hidden="true"></span> Tower
 			</button>
 			<button type="button" class="spec-chip action" onclick={sendWave} disabled={waveActive}>
-				{waveActive ? 'Wave in motion…' : 'Send wave →'}
+				{waveActive ? 'Wave in motion…' : 'Send wave'}
+				{#if !waveActive}<span aria-hidden="true">→</span>{/if}
 			</button>
 			<button type="button" class="spec-chip subtle" onclick={resetBoard}>Reset</button>
 		</div>
@@ -257,7 +270,7 @@
 		{/each}
 	</div>
 
-	<div class="specimen-footer">
+	<div class="specimen-footer" aria-live="polite">
 		<span class="eyebrow">{statusNote}</span>
 		<span class="eyebrow">
 			<span class="legend walk" aria-hidden="true"></span> Walkers: {walkPath.length} tiles
@@ -271,6 +284,7 @@
 <style>
 	.specimen-card {
 		margin-block: 2.2em;
+		scroll-margin-top: 24px;
 		border: 1px solid var(--line);
 		border-radius: 6px;
 		background: var(--panel);
@@ -323,7 +337,8 @@
 	.spec-chip.action {
 		background: var(--blue);
 		border-color: var(--blue);
-		color: #fff;
+		color: var(--paper);
+		font-weight: 600;
 	}
 	.spec-chip.action:disabled {
 		opacity: 0.65;
@@ -462,7 +477,8 @@
 			min-height: 32px;
 		}
 		.tile-tag {
-			font-size: 7px;
+			font-size: 9px;
+			letter-spacing: 0.02em;
 		}
 	}
 </style>

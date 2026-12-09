@@ -4,7 +4,7 @@ export const profile = {
 	description:
 		'Philip Nordquist, platform and security engineer in Mantorp, Sweden. Previously Staff Operations Engineer at ExpressVPN.',
 	summary:
-		'Over the last ten years I’ve worked with infrastructure, networks, Kubernetes and security. Most of my work is finding weak spots in how systems are built or run and fixing them. Today I’m at STIM, and before that I was Staff Operations Engineer at ExpressVPN.'
+		'For the past twelve years I’ve built and operated infrastructure, networks, Kubernetes platforms and security controls. Most of my work is finding weak spots in how systems are built or run and closing them—increasingly with practical AI and automation in the loop. Today I’m DevSecOps Engineer at STIM, and before that I was Staff Operations Engineer at ExpressVPN.'
 };
 
 export const workHistory = [
@@ -90,12 +90,12 @@ export const technicalSkills = [
 	{
 		category: 'Cloud & platform',
 		skills:
-			'AWS, GCP, Azure, VMware vSphere; Kubernetes (K3s, EKS, GKE); Terraform, Ansible, Argo CD/GitOps, Helm.'
+			'AWS, GCP, Azure, Cloudflare Workers, VMware vSphere; Kubernetes (K3s, EKS, GKE); Terraform, Ansible, Argo CD/GitOps, Helm.'
 	},
 	{
 		category: 'Security',
 		skills:
-			'Microsoft Sentinel, detection engineering, incident response; zero trust, OIDC/SAML/RBAC, CIS/NIST hardening, PKI.'
+			'Microsoft Sentinel, detection engineering, incident response; zero trust, OIDC/SAML/RBAC, CIS/NIST hardening, PKI, WebRTC / Web Crypto.'
 	},
 	{
 		category: 'Networking',
@@ -104,7 +104,7 @@ export const technicalSkills = [
 	{ category: 'Observability', skills: 'Datadog, OpenTelemetry, Prometheus, Grafana, SLOs.' },
 	{
 		category: 'Code & automation',
-		skills: 'Python, Go, Bash, GitHub Actions; Azure Arc, cert-manager, 1Password.'
+		skills: 'Python, Go, TypeScript, Bash, GitHub Actions; Azure Arc, cert-manager, 1Password.'
 	},
 	{
 		category: 'AI & agents',

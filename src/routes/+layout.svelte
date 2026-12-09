@@ -32,7 +32,7 @@
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 <div class="min-h-screen flex flex-col {world}">
-	<Nav />
-	<main id="main-content" class="flex-grow">{@render children()}</main>
+	<Nav isWorld={Boolean(world)} />
+	<main id="main-content" class="flex-grow" tabindex="-1">{@render children()}</main>
 	<Footer />
 </div>
