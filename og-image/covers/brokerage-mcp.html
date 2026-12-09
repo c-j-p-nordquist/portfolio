@@ -3,12 +3,13 @@
 	<head>
 		<meta charset="utf-8" />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Geist+Mono:wght@400;500&display=swap"
 			rel="stylesheet"
 		/>
 		<style>
 			* {
 				margin: 0;
+				padding: 0;
 				box-sizing: border-box;
 			}
 			html,
@@ -17,139 +18,411 @@
 				height: 556px;
 			}
 			body {
-				background: #eceee6;
-				background-image: linear-gradient(#d9dcd1 1px, transparent 1px),
-					linear-gradient(90deg, #d9dcd1 1px, transparent 1px);
-				background-size: 28px 28px;
-				display: grid;
-				place-items: center;
-				font-family: 'Geist Mono', ui-monospace, monospace;
+				background: #dfeadb;
+				background-image:
+					linear-gradient(rgba(16, 35, 26, 0.055) 1px, transparent 1px),
+					linear-gradient(90deg, rgba(16, 35, 26, 0.055) 1px, transparent 1px);
+				background-size: 24px 24px;
+				color: #10231a;
+				font-family: 'Courier Prime', 'Courier New', monospace;
+				padding: 24px;
+				-webkit-font-smoothing: antialiased;
 			}
-			.window {
-				width: 640px;
-				background: #1b1e1b;
-				border-radius: 10px;
-				box-shadow: 0 24px 60px -20px rgba(34, 37, 31, 0.45);
-				overflow: hidden;
+			.ledger {
+				width: 100%;
+				height: 100%;
+				border: 2px solid #10231a;
+				background: rgba(223, 234, 219, 0.72);
+				display: flex;
+				flex-direction: column;
 			}
-			.bar {
+			.head {
 				display: flex;
 				align-items: center;
-				gap: 7px;
-				padding: 13px 16px;
-				border-bottom: 1px solid #2d322c;
-			}
-			.bar i {
-				width: 10px;
-				height: 10px;
-				border-radius: 50%;
-				background: #3a4038;
-			}
-			.bar span {
-				margin-left: 10px;
-				font-size: 11px;
-				color: #8d948a;
-				letter-spacing: 0.5px;
-			}
-			.bar b {
-				margin-left: auto;
-				font-weight: 400;
-				font-size: 10px;
-				color: #8eabff;
-				border: 1px solid #3a4a8a;
-				border-radius: 3px;
-				padding: 2px 7px;
-				letter-spacing: 1px;
-			}
-			.log {
-				padding: 22px 24px 26px;
+				justify-content: space-between;
+				padding: 12px 20px;
+				background: #fbfdf9;
+				border-bottom: 2px solid #10231a;
 				font-size: 13px;
-				line-height: 1.75;
-				color: #d8dcd2;
+				letter-spacing: 0.06em;
 			}
-			.call {
-				color: #8eabff;
+			.head-title {
+				font-weight: 700;
+				color: #10231a;
 			}
-			.call em {
-				font-style: normal;
-				color: #d8dcd2;
+			.head-title span {
+				font-weight: 400;
+				color: #33483c;
 			}
-			.out {
-				color: #8d948a;
-				padding-left: 18px;
-				margin-bottom: 12px;
+			.head-pill {
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 11px;
+				font-weight: 500;
+				letter-spacing: 0.06em;
+				padding: 3px 9px;
+				border: 1.5px solid #10231a;
+				background: #dfeadb;
+				color: #10231a;
 			}
-			.preview {
-				margin: 4px 0 0 18px;
-				border: 1px solid #3a4a8a;
-				border-radius: 6px;
-				padding: 12px 14px;
-				background: rgba(48, 79, 229, 0.08);
+			.diagram {
+				flex: 1;
+				padding: 26px 24px 24px;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				position: relative;
 			}
-			.preview .tag {
-				font-size: 10px;
-				letter-spacing: 1.5px;
-				color: #8eabff;
+			.top-row {
+				display: grid;
+				grid-template-columns: 168px 28px 232px 28px 244px;
+				align-items: stretch;
+			}
+			.card {
+				background: #fbfdf9;
+				border: 2px solid #10231a;
+				box-shadow: 3px 3px 0 #10231a;
+				padding: 14px 15px;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+			}
+			.step {
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10.5px;
+				font-weight: 500;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #33483c;
 				margin-bottom: 6px;
 			}
-			.preview .row {
-				display: flex;
-				gap: 22px;
-				color: #eef0e8;
+			.card h2 {
+				font-size: 18px;
+				line-height: 1.15;
+				font-weight: 700;
+				color: #10231a;
+				margin-bottom: 8px;
 			}
-			.preview .row span {
-				color: #8d948a;
-				margin-right: 6px;
+			.desc {
+				font-size: 12.5px;
+				line-height: 1.4;
+				color: #33483c;
 			}
-			.approve {
+			.rule-note {
 				margin-top: 12px;
-				display: flex;
-				gap: 10px;
-				align-items: center;
-				font-size: 12px;
-				color: #c9cfc4;
+				padding-top: 9px;
+				border-top: 1px dashed #9db39f;
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10.5px;
+				color: #33483c;
 			}
-			.approve .btn {
-				background: #304fe5;
-				color: #fff;
-				border-radius: 4px;
-				padding: 4px 10px;
+			.tool-pill {
+				display: inline-block;
+				margin-bottom: 9px;
+				padding: 2px 7px;
+				background: #dfeadb;
+				border: 1px solid #9db39f;
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10.5px;
+				font-weight: 500;
+				color: #10231a;
 			}
-			.approve .ghost {
-				border: 1px solid #3a4038;
-				border-radius: 4px;
-				padding: 3px 10px;
-				color: #8d948a;
-			}
-			.approve .audit {
-				margin-left: auto;
-				color: #6f766c;
+			.calls {
+				font-family: 'Geist Mono', ui-monospace, monospace;
 				font-size: 11px;
+				line-height: 1.65;
+				color: #10231a;
+				border-top: 1px dashed #9db39f;
+				padding-top: 8px;
+			}
+			.calls span {
+				color: #33483c;
+			}
+			.gate {
+				border-color: #a3261c;
+				box-shadow: 4px 4px 0 #a3261c;
+				background: #fbfdf9;
+				position: relative;
+			}
+			.stamp {
+				display: inline-block;
+				align-self: flex-start;
+				border: 2.5px solid #a3261c;
+				color: #a3261c;
+				font-weight: 700;
+				font-size: 12px;
+				letter-spacing: 0.08em;
+				padding: 3px 8px;
+				transform: rotate(-2deg);
+				margin-bottom: 10px;
+				background: rgba(163, 38, 28, 0.05);
+			}
+			.gate h2 {
+				color: #10231a;
+				margin-bottom: 6px;
+			}
+			.gate-actions {
+				margin-top: 11px;
+				padding-top: 9px;
+				border-top: 1px dashed #d6a49f;
+				display: flex;
+				gap: 8px;
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10.5px;
+				font-weight: 500;
+			}
+			.act-approve {
+				padding: 3px 8px;
+				border: 1.5px solid #10231a;
+				background: #10231a;
+				color: #fbfdf9;
+			}
+			.act-reject {
+				padding: 3px 8px;
+				border: 1.5px solid #a3261c;
+				color: #a3261c;
+			}
+			.arrow-h {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+			.connectors {
+				height: 76px;
+				position: relative;
+			}
+			.connectors svg {
+				display: block;
+				width: 100%;
+				height: 100%;
+			}
+			.edge-label {
+				position: absolute;
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10.5px;
+				font-weight: 500;
+				letter-spacing: 0.04em;
+				padding: 2px 7px;
+				background: #dfeadb;
+				white-space: nowrap;
+			}
+			.edge-audit {
+				left: 312px;
+				top: 28px;
+				transform: translateX(-50%);
+				color: #33483c;
+				border: 1px solid #9db39f;
+			}
+			.edge-approve {
+				left: 578px;
+				top: 28px;
+				transform: translateX(-50%);
+				color: #a3261c;
+				border: 1.5px solid #a3261c;
+				background: #fbfdf9;
+			}
+			.bottom-row {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 24px;
+			}
+			.audit-card {
+				padding: 15px 17px;
+			}
+			.card-top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 10px;
+				padding-bottom: 8px;
+				border-bottom: 1px solid #9db39f;
+			}
+			.card-top strong {
+				font-size: 15px;
+				letter-spacing: 0.03em;
+			}
+			.tag-mini {
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10px;
+				font-weight: 500;
+				letter-spacing: 0.08em;
+				padding: 2px 6px;
+				border: 1px solid #10231a;
+				background: #dfeadb;
+				color: #10231a;
+			}
+			.ledger-log {
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 11.5px;
+				line-height: 1.65;
+				color: #10231a;
+			}
+			.ledger-log .muted {
+				color: #33483c;
+			}
+			.ledger-log .hold {
+				color: #a3261c;
+				font-weight: 500;
+			}
+			.exec-card {
+				background: #10231a;
+				color: #dfeadb;
+				border: 2px solid #10231a;
+				box-shadow: 3px 3px 0 #33483c;
+				padding: 15px 17px;
+			}
+			.exec-card .card-top {
+				border-bottom-color: #33483c;
+			}
+			.exec-card .card-top strong {
+				color: #fbfdf9;
+			}
+			.exec-card .tag-gated {
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10px;
+				font-weight: 500;
+				letter-spacing: 0.08em;
+				padding: 2px 7px;
+				background: #a3261c;
+				color: #fbfdf9;
+			}
+			.exec-rows {
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 11.5px;
+				line-height: 1.65;
+				color: #dfeadb;
+			}
+			.exec-rows div {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+			}
+			.exec-rows span {
+				color: #9db39f;
+			}
+			.exec-rows b {
+				font-weight: 500;
+				color: #fbfdf9;
 			}
 		</style>
 	</head>
 	<body>
-		<div class="window">
-			<div class="bar">
-				<i></i><i></i><i></i><span>agent · agentic-brokerage-mcp</span><b>DEMO MODE</b>
+		<div class="ledger">
+			<div class="head">
+				<div class="head-title">AGENTIC-BROKERAGE-MCP <span>// ORDER EXECUTION BOUNDARY</span></div>
+				<div class="head-pill">DEFAULT: DEMO · DRY-RUN</div>
 			</div>
-			<div class="log">
-				<div class="call">→ portfolio<em>()</em></div>
-				<div class="out">6 positions · cash 18% · 1 concentration warning</div>
-				<div class="call">→ position_size<em>(symbol="ACME", stop=41.20)</em></div>
-				<div class="out">suggested 120 shares · risk 1.0% of account</div>
-				<div class="call">→ submit_order<em>(symbol="ACME", qty=120, dry_run=true)</em></div>
-				<div class="preview">
-					<div class="tag">DRY RUN · BRACKET PREVIEW</div>
-					<div class="row">
-						<div><span>entry</span>43.50</div>
-						<div><span>stop</span>41.20</div>
-						<div><span>target</span>48.10</div>
+
+			<div class="diagram">
+				<div class="top-row">
+					<div class="card">
+						<div>
+							<div class="step">01 · Client</div>
+							<h2>AI Agent</h2>
+							<p class="desc">Claude or Codex reviews positions and drafts a trade.</p>
+						</div>
+						<div class="rule-note">Read &amp; stage only</div>
+					</div>
+
+					<div class="arrow-h" aria-hidden="true">
+						<svg width="28" height="20" viewBox="0 0 28 20" fill="none">
+							<line x1="2" y1="10" x2="22" y2="10" stroke="#10231a" stroke-width="2" />
+							<path
+								d="M17 4.5L23.5 10L17 15.5"
+								stroke="#10231a"
+								stroke-width="2"
+								stroke-linecap="square"
+							/>
+						</svg>
+					</div>
+
+					<div class="card">
+						<div>
+							<div class="step">02 · Server</div>
+							<h2>MCP Boundary</h2>
+							<div class="tool-pill">12 tools · dry-run preview</div>
+						</div>
+						<div class="calls">
+							<div>portfolio<span>()</span></div>
+							<div>position_size<span>(stop)</span></div>
+							<div>submit_order<span>(dry_run=true)</span></div>
+						</div>
+					</div>
+
+					<div class="arrow-h" aria-hidden="true">
+						<svg width="28" height="20" viewBox="0 0 28 20" fill="none">
+							<line x1="2" y1="10" x2="22" y2="10" stroke="#10231a" stroke-width="2" />
+							<path
+								d="M17 4.5L23.5 10L17 15.5"
+								stroke="#10231a"
+								stroke-width="2"
+								stroke-linecap="square"
+							/>
+						</svg>
+					</div>
+
+					<div class="card gate">
+						<div>
+							<div class="stamp">HOLD · APPROVAL GATE</div>
+							<h2>Human Review</h2>
+							<p class="desc">Inspect bracket entry, stop &amp; risk before anything trades.</p>
+						</div>
+						<div class="gate-actions">
+							<span class="act-approve">Approve</span>
+							<span class="act-reject">Reject</span>
+						</div>
 					</div>
 				</div>
-				<div class="approve" style="margin-left: 18px">
-					<span class="btn">Approve</span><span class="ghost">Reject</span
-					><span class="audit">audit #0142 written</span>
+
+				<div class="connectors" aria-hidden="true">
+					<svg viewBox="0 0 700 76" preserveAspectRatio="none" fill="none">
+						<!-- MCP Boundary down to SQLite Audit Log -->
+						<path
+							d="M312 4 V38 H168 V70"
+							stroke="#33483c"
+							stroke-width="1.8"
+							stroke-dasharray="5 4"
+						/>
+						<path d="M162 63 L168 71 L174 63" stroke="#33483c" stroke-width="1.8" />
+
+						<!-- Human Gate straight down to IBKR Execution -->
+						<path d="M578 4 V70" stroke="#a3261c" stroke-width="2.2" />
+						<path d="M571 62 L578 71 L585 62" stroke="#a3261c" stroke-width="2.2" />
+
+						<!-- Human Gate decision also recorded in SQLite Audit Log -->
+						<path
+							d="M578 38 H312"
+							stroke="#33483c"
+							stroke-width="1.5"
+							stroke-dasharray="4 4"
+							opacity="0.7"
+						/>
+					</svg>
+					<div class="edge-label edge-audit">EVERY CALL LOGGED</div>
+					<div class="edge-label edge-approve">APPROVED LIVE ONLY</div>
+				</div>
+
+				<div class="bottom-row">
+					<div class="card audit-card">
+						<div class="card-top">
+							<strong>SQLite Audit Log</strong>
+							<span class="tag-mini">LOCAL TRAIL</span>
+						</div>
+						<div class="ledger-log">
+							<div><span class="muted">#0142</span> submit_order · dry_run=true</div>
+							<div>BUY 64 MSFT @ 422.50 · <span class="hold">WAITING APPROVAL</span></div>
+						</div>
+					</div>
+
+					<div class="exec-card">
+						<div class="card-top">
+							<strong>IBKR Execution</strong>
+							<span class="tag-gated">HUMAN GATED</span>
+						</div>
+						<div class="exec-rows">
+							<div><span>Unapproved orders</span><b>0</b></div>
+							<div><span>Live trading</span><b>Explicit opt-in only</b></div>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

@@ -59,7 +59,7 @@
 				color: #142030;
 			}
 			.levels .hot b {
-				color: #c9531f;
+				color: #b24314;
 			}
 			.phone {
 				position: absolute;
@@ -102,7 +102,11 @@
 				width: 30px;
 				height: 30px;
 				border-radius: 9px;
-				background: #c9531f;
+				background: #b24314;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				flex: none;
 			}
 			.who span {
 				font-weight: 400;
@@ -160,7 +164,21 @@
 		</div>
 		<div class="phone">
 			<div class="screen">
-				<div class="who"><i></i>Co-Pilot <span>now</span></div>
+				<div class="who">
+					<i aria-hidden="true">
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+							<path
+								d="M2.5 11.2L6.2 7.5L8.8 9.8L13.5 4.8"
+								stroke="#ffffff"
+								stroke-width="1.9"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+							<circle cx="13.5" cy="4.8" r="1.5" fill="#ffffff" />
+						</svg>
+					</i>
+					Co-Pilot <span>now</span>
+				</div>
 				<p class="msg">
 					GOOGL turned back at 272.40 on falling volume and closed under 268. That's the level you
 					set for trimming half.

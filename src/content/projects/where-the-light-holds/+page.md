@@ -1,5 +1,7 @@
 ---
 title: 'Where the Light Holds'
+order: 4
+hasDemo: true
 date: '2026-09-25'
 summary: 'A maze tower defense game for desktop browsers. There is no install, account or timer between waves: you build the maze at your own pace and send the next wave when you are ready.'
 kind: 'Game for desktop browsers'
@@ -15,7 +17,7 @@ tags:
   - TypeScript
   - Canvas
   - Game
-cover: '/images/projects/where-the-light-holds/cover.jpg'
+cover: '/images/projects/where-the-light-holds/cover.webp'
 coverAlt: 'A green moor seen from above, with rows of firepots forming a maze, towers beside the lanes and a line of dark foes walking through it'
 liveUrl: 'https://where-the-light-holds.philip-bd6.workers.dev'
 published: true
@@ -31,6 +33,8 @@ You build the maze out of firepots and place towers along it. Foes take the shor
 
 There are 40 waves in five chapters, nine towers and four maps. Each chapter brings in one new idea, mixes it with everything before it and ends with a boss built around that idea.
 
+Try placing firepots and towers on a small slice of the board below to see how walkers and jumpers route differently:
+
 <LightHoldsDemo />
 
 The first version was set at night, and foes avoided the light of your towers. It looked good but played badly: the towers needed foes close, and the rule pushed them away. I replaced it with a daylight board that's much easier to read, and used jumpers and flyers to keep the pathfinding interesting.
@@ -42,3 +46,5 @@ The first version was set at night, and foes avoided the light of your towers. I
 - A deterministic simulation with unit tests
 - Procedural sound with WebAudio
 - Deployed as a static site on Cloudflare Workers
+
+The game simulation runs on fixed ticks with a seeded PRNG completely separate from the Canvas renderer, so full waves and edge-case tower interactions can be verified in fast headless unit tests. Pathfinding uses a Dijkstra distance field recalculated from the hall whenever the maze changes: walkers treat firepots as solid walls, while jumpers pay a higher leap cost to vault over a single firepot rather than walk around a long corridor, which lets a maze funnel the two groups into different kill zones.

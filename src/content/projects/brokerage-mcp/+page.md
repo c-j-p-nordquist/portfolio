@@ -1,15 +1,24 @@
 ---
 title: 'Brokerage MCP server'
+order: 7
+hasDemo: true
 date: '2026-05-07'
 summary: 'An MCP server that lets AI agents review an Interactive Brokers account and prepare orders, with dry-run previews, an audit log and human approval before anything trades.'
 kind: 'MCP server'
 pitch: 'Built so an AI agent can help review an Interactive Brokers account without being able to place trades on its own. The agent can read positions, size risk and stage orders, and nothing is sent until a human approves it.'
+stats:
+  - value: '12'
+    label: 'workflow tools'
+  - value: '0'
+    label: 'unapproved trades'
+  - value: '1'
+    label: 'SQLite audit log'
 tags:
   - Python
   - MCP
   - AI agents
-cover: '/images/projects/brokerage-mcp/cover.png'
-coverAlt: 'An agent session in demo mode: a portfolio check, position sizing and a dry-run bracket order waiting for approval'
+cover: '/images/projects/brokerage-mcp/cover.webp'
+coverAlt: 'Order execution flow schematic: an AI agent calls the 12-tool MCP boundary for a dry-run preview, pauses at a human approval gate, logs every call to a local SQLite audit log, and only reaches IBKR execution after explicit approval'
 repoUrl: 'https://github.com/c-j-p-nordquist/ai-brokerage-mcp'
 published: true
 ---
@@ -35,7 +44,7 @@ Multi-step judgement is left to the client's prompts and skills. The server only
 - Every mutating action is written to a local SQLite audit log
 - Live submit, cancel and modify are designed to sit behind a human approval step
 
-## Try it
+## Run it locally
 
 It runs in demo mode out of the box:
 
@@ -48,4 +57,4 @@ The public repo is extracted from a larger private project, without the agent da
 
 ## Then the official one arrived
 
-Interactive Brokers has since released an official connector, which covers most of what I built this for. I'd still do three things the same way in any agent that can move money: preview first, keep an audit trail and keep the list of tools short.
+Interactive Brokers has since released an official connector, which I now use alongside a smaller personal MCP server inside [Trading Co-Pilot](/projects/trading-copilot). I'd still do three things the same way in any agent that can move money: preview first, keep an audit trail and keep the list of tools short.

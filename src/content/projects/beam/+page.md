@@ -1,5 +1,6 @@
 ---
 title: 'Beam'
+order: 2
 date: '2026-11-29'
 summary: 'Send text, links and files between your own phone and computers from a browser tab. Everything is encrypted on the device before it is sent, and the server only passes along data it cannot read.'
 kind: 'Encrypted sharing between your devices'
@@ -7,8 +8,8 @@ pitch: 'Open it on your computer, scan the code with your phone, and anything yo
 stats:
   - value: '0'
     label: 'accounts, installs or stored messages'
-  - value: '256'
-    label: 'bit key that never reaches the server'
+  - value: '256-bit'
+    label: 'device-only encryption key'
   - value: '1 GB'
     label: 'per file, device to device'
 tags:
@@ -17,49 +18,29 @@ tags:
   - WebRTC
   - Web Crypto
   - Cloudflare Workers
-cover: '/images/projects/beam/cover.png'
+cover: '/images/projects/beam/cover.webp'
 coverAlt: 'Beam on a laptop and an iPhone: the laptop lists a note and a link it sent, and the phone shows them arriving, with a 48 MB file waiting to be accepted'
 liveUrl: 'https://beam.cjptech.se'
 published: true
 ---
 
-Beam moves the small things between your own devices: a link from the laptop to the phone, a photo the other way, a code snippet or a door code. It runs in a browser tab on each device. There is nothing to install and no account, and nothing you send is stored on a server.
+Beam moves the small things between your own devices: a link from the laptop to the phone, a photo the other way, a code snippet or a door code. It runs in a browser tab on each device, with no app to install, no account and nothing stored on a server.
 
-## How to use it
+AirDrop is great until a work laptop, a Linux machine or a different Apple account gets involved. LocalSend solves cross-platform sharing, but still needs an app installed on every device and both devices on the same local network — which breaks on locked-down office Wi-Fi or mobile data. Beam only needs a browser tab and works across networks.
 
-### 1. Pair your devices
+## How it works
 
-Open [beam.cjptech.se](https://beam.cjptech.se) on your computer. The first screen is a QR code and a four-word room code. Point your phone's camera at the QR code and open the link, and the two are paired. On a phone, **Share link** sends the link through AirDrop, Messages or any other app instead.
+Open [beam.cjptech.se](https://beam.cjptech.se) on your computer and scan the QR code with your phone (or share the pairing link). Both tabs show the same four-word room code so you can check they match, and each browser remembers its room for next time. Up to 32 devices can share a room; treat the link like a password, since anyone holding it can join.
 
-Every device in a room shows the same room code, so you can check at a glance that they match. Add more devices the same way, up to 32 per room. Each browser remembers its room, so the next time you only need to open the page.
+![The first screen on a new device: a QR code, the room code, and buttons to share or copy the link](/images/projects/beam/pairing.webp)
 
-![The first screen on a new device: a QR code, the room code, and buttons to share or copy the link](/images/projects/beam/pairing.jpg)
+From there, paste (`⌘V`), drop a file or type into the box and press **Send** (`⌘↵`). You can broadcast to **Everyone** or pick a single device so the others never even receive ciphertext, and optionally enable **Send on paste**.
 
-### 2. Send something
+![Sending from a laptop. Everyone is selected, so the note and the link go to every device in the room](/images/projects/beam/send.webp)
 
-Type or paste into the box and press **Send** (⌘↵ on a Mac). On a computer you can also press ⌘V anywhere on the page, or drop files onto it. Links, notes and code are recognised and shown as such.
+New items land at the top with a **New** tag and one-tap **Copy**, **Open** or **Download** buttons; files over 25 MB ask before downloading. Items live only in open tabs — you can **Pin** one, **Clear list** locally or **Delete everywhere** (with an eight-second undo), and rotate to a **New room** at any time if a link leaks.
 
-**Everyone** sends to every device in the room. Pick a device instead to send to only that one; the others never receive it, not even in encrypted form. Turn on **Send on paste** and pasting anywhere outside a text box sends straight away.
-
-![Sending from a laptop. Everyone is selected, so the note and the link go to every device in the room](/images/projects/beam/send.jpg)
-
-### 3. Receive it
-
-New items appear at the top with a **New** label and one button to **Copy**, **Open** or **Download**. On a phone the box for sending sits at the bottom, within reach of your thumb, so what just arrived is the first thing you see. If the tab is in the background, its title counts what came in.
-
-Files over 25 MB ask first: you get **Accept** and **Decline** before anything downloads.
-
-![The same items on the phone. The newest has a New label, and a 48 MB file waits to be accepted](/images/projects/beam/phone.jpg)
-
-### 4. Keep things tidy
-
-- **Pin** keeps an item at the top.
-- **Delete everywhere** removes an item from every device, with eight seconds to undo it first.
-- **Clear list** only clears the device you're on.
-- Items only live in the open tabs. Close them and they're gone. Text sent to everyone still reaches a device that joins later, as long as another device in the room is open.
-- Lost a device, or shared the link by mistake? Choose **Add device**, then **New room**, and pair your devices again. Anyone holding the old link ends up in an empty room.
-
-Treat the link like a password: anyone who has it can join your room.
+![The same items on the phone. The newest has a New label, and a 48 MB file waits to be accepted](/images/projects/beam/phone.webp)
 
 ## Security
 
@@ -81,4 +62,4 @@ The server is a relay that can't read what it relays. Everything else follows fr
 
 ## Reviewed, then redesigned
 
-The first version worked, but a security review with Claude Code found real gaps. A pairing link could silently move a device into someone else's room, the page had no Content Security Policy, and data from other devices went straight into the interface. Those were fixed, Antigravity took a second pass at the same issues, and the design was then reworked around the two moments that matter most: pairing a new device and grabbing what just arrived on your phone.
+The first version worked, but a security review with Claude Code found real gaps. A pairing link could silently move a device into someone else's room, the page had no Content Security Policy, and data from other devices went straight into the interface. Those were fixed, Antigravity (a coding agent) took a second pass at the same issues, and the design was then reworked around the two moments that matter most: pairing a new device and grabbing what just arrived on your phone.

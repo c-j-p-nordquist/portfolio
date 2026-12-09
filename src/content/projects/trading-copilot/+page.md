@@ -1,5 +1,6 @@
 ---
 title: 'Trading Co-Pilot'
+order: 3
 date: '2026-11-23'
 summary: 'A service on my Mac that watches my Interactive Brokers positions, sector rotation and overnight futures, messages me on Slack when something needs a decision and stages orders in IBKR Mobile for me to approve.'
 kind: 'Phone-first AI trading agent'
@@ -17,14 +18,14 @@ tags:
   - MCP
   - Slack
   - Interactive Brokers
-cover: '/images/projects/trading-copilot/cover.png'
+cover: '/images/projects/trading-copilot/cover.webp'
 coverAlt: 'A phone showing a short message about a position rejecting resistance, with buttons to ask for a second opinion or review a staged order'
 published: true
 ---
 
 This started as an SPX signal bot. It read the S&P 500 option chain, worked out where dealers' gamma exposure was likely to pin or push the index and posted paper signals to Slack. Over a few weeks it grew into a desktop terminal with live charts, option chains and one-click trading. That made me watch screens more, which was the opposite of what I wanted from it.
 
-So I turned it around. Most of the work now happens in the background, and I deal with it in Slack threads on my phone.
+So I turned it around. Most of the work now happens in the background, and I deal with it in Slack threads on my phone. The repository stays private because it holds my own playbooks, journal and broker configuration; the order-gating pattern began in the open-source [Brokerage MCP server](/projects/brokerage-mcp).
 
 ## Python does the maths, the agent decides
 
@@ -52,6 +53,21 @@ The agent's permission file allows read tools and `create_order_instruction`, wh
 ## A second opinion
 
 On any message I can ask for a second opinion. That runs Claude with no tools at all, given only the thread, the trigger and a snapshot of the portfolio. Its job is to argue against the idea, for example by pointing out correlation with what I already hold, an earnings date or a crowded sector. It answers `AGREE`, `MODIFY` or `PASS` with its main objection. The first model then replies once, saying where the two agree and where they don't.
+
+A sanitised example of how a thread plays out on the phone:
+
+<pre><code class="language-text">[trigger · 15:42 CET]
+GOOGL  state: testing -&gt; rejected  (resistance 272.40, close 267.85, vol 0.72x avg)
+
+[co-pilot · notify_and_stage]
+GOOGL turned back at 272.40 on light volume and closed under 268, your trim level.
+Draft staged in IBKR Mobile: close 2 of 4 call spreads at limit 4.10.
+Leaving the other half open against your 264.00 stop unless 268 is reclaimed.
+
+[claude critic · MODIFY]
+Objection: you already hold two correlated mega-cap tech spreads, and IV is rich
+ahead of next week's sector earnings. Keep the 2-spread trim, or raise the limit
+to 4.20 rather than chasing the bid into the close.</code></pre>
 
 ## What it watches
 

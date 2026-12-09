@@ -3,12 +3,13 @@
 	<head>
 		<meta charset="utf-8" />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap"
 			rel="stylesheet"
 		/>
 		<style>
 			* {
 				margin: 0;
+				padding: 0;
 				box-sizing: border-box;
 			}
 			html,
@@ -18,93 +19,80 @@
 			}
 			body {
 				background: #eceefb;
+				background-image: radial-gradient(
+					circle at 66% 48%,
+					rgba(67, 56, 202, 0.09) 0%,
+					rgba(236, 238, 251, 0) 62%
+				);
 				font-family: 'Schibsted Grotesk', system-ui, sans-serif;
 				color: #15173d;
 				position: relative;
 				overflow: hidden;
 			}
-			.title {
-				position: absolute;
-				left: 56px;
-				top: 60px;
-				font-weight: 700;
-				font-size: 86px;
-				line-height: 0.9;
-				letter-spacing: -0.045em;
-			}
-			.title small {
-				display: block;
-				margin-top: 18px;
-				font-weight: 400;
-				font-size: 15px;
-				line-height: 1.45;
-				letter-spacing: 0.01em;
-				color: #474b78;
-				max-width: 230px;
-			}
-			.facts {
-				position: absolute;
-				left: 56px;
-				bottom: 58px;
-				width: 232px;
-				font-size: 13px;
-				color: #474b78;
-			}
-			.facts div {
-				display: flex;
-				align-items: center;
-				gap: 9px;
-				padding: 8px 0;
-				border-top: 1px solid #c3c7ea;
-			}
-			.facts i {
-				flex: none;
-				width: 7px;
-				height: 7px;
-				border-radius: 50%;
-				background: #4f46e5;
-			}
 			.laptop {
 				position: absolute;
-				left: 318px;
-				top: 56px;
-				width: 470px;
-				height: 400px;
+				left: 32px;
+				top: 22px;
+				width: 548px;
+				height: 472px;
 				background: #ffffff;
 				border: 1px solid #c3c7ea;
-				border-radius: 12px;
+				border-radius: 14px;
 				overflow: hidden;
-				box-shadow: 0 24px 50px -28px rgba(21, 23, 61, 0.45);
+				box-shadow: 0 26px 56px -28px rgba(21, 23, 61, 0.42);
 			}
 			.laptop .bar {
-				height: 24px;
+				height: 28px;
+				display: flex;
+				align-items: center;
+				padding: 0 12px;
+				background: #f5f6fd;
+				border-bottom: 1px solid #dfe2f5;
+				position: relative;
+			}
+			.laptop .dots {
 				display: flex;
 				align-items: center;
 				gap: 6px;
-				padding: 0 10px;
-				background: #f4f5fc;
-				border-bottom: 1px solid #dfe2f5;
 			}
-			.laptop .bar span {
+			.laptop .dots span {
 				width: 8px;
 				height: 8px;
 				border-radius: 50%;
 				background: #c3c7ea;
 			}
+			.laptop .addr {
+				position: absolute;
+				left: 50%;
+				transform: translateX(-50%);
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				padding: 2px 10px;
+				border-radius: 6px;
+				background: #ffffff;
+				border: 1px solid #dfe2f5;
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 10.5px;
+				color: #474b78;
+			}
 			.laptop img {
 				display: block;
 				width: 100%;
+				height: calc(100% - 28px);
+				object-fit: cover;
+				object-position: top left;
 			}
 			.phone {
 				position: absolute;
-				left: 590px;
-				top: 150px;
-				width: 196px;
-				height: 418px;
+				right: 32px;
+				top: 76px;
+				width: 216px;
+				height: 454px;
 				background: #15173d;
-				border-radius: 34px;
+				border-radius: 36px;
 				padding: 8px;
-				box-shadow: 0 30px 60px -22px rgba(21, 23, 61, 0.6);
+				box-shadow: 0 32px 64px -20px rgba(21, 23, 61, 0.58);
 			}
 			.phone img {
 				display: block;
@@ -112,29 +100,85 @@
 				height: 100%;
 				object-fit: cover;
 				object-position: top;
-				border-radius: 27px;
+				border-radius: 28px;
+			}
+			.e2ee {
+				position: absolute;
+				left: 32px;
+				bottom: 16px;
+				display: inline-flex;
+				align-items: center;
+				gap: 9px;
+				padding: 6px 14px;
+				border-radius: 999px;
+				background: #ffffff;
+				border: 1px solid #c3c7ea;
+				box-shadow: 0 10px 24px -16px rgba(21, 23, 61, 0.35);
+				font-family: 'Geist Mono', ui-monospace, monospace;
+				font-size: 12px;
+				font-weight: 500;
+				color: #15173d;
+				letter-spacing: 0.02em;
+			}
+			.e2ee .sep {
+				color: #c3c7ea;
+			}
+			.e2ee .note {
+				color: #474b78;
+				font-weight: 400;
+			}
+			.signal {
+				position: absolute;
+				left: 344px;
+				bottom: 31px;
+				width: 204px;
+				height: 2px;
+				background: repeating-linear-gradient(90deg, #4338ca 0 5px, transparent 5px 10px);
+				opacity: 0.42;
 			}
 		</style>
 	</head>
 	<body>
-		<div class="title">
-			Beam
-			<small>Send text, links and files between your own devices, encrypted end to end.</small>
-		</div>
-
-		<div class="facts">
-			<div><i></i>Key never leaves your devices</div>
-			<div><i></i>Encrypted before it is sent</div>
-			<div><i></i>Nothing stored on the server</div>
-		</div>
-
 		<div class="laptop">
-			<div class="bar"><span></span><span></span><span></span></div>
-			<img src="../../static/images/projects/beam/send.jpg" alt="" />
+			<div class="bar">
+				<div class="dots"><span></span><span></span><span></span></div>
+				<div class="addr">
+					<svg width="9" height="10" viewBox="0 0 12 14" fill="none" aria-hidden="true">
+						<path
+							d="M3 6V4.2C3 2.43 4.34 1 6 1C7.66 1 9 2.43 9 4.2V6"
+							stroke="#4338ca"
+							stroke-width="1.5"
+							stroke-linecap="round"
+						/>
+						<rect x="1.5" y="6" width="9" height="6.8" rx="1.8" fill="#4338ca" />
+					</svg>
+					beam.cjptech.se
+				</div>
+			</div>
+			<img src="../../static/images/projects/beam/send.webp" alt="" />
+		</div>
+
+		<div class="signal" aria-hidden="true"></div>
+
+		<div class="e2ee">
+			<svg width="13" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true">
+				<path
+					d="M3 6V4.2C3 2.43 4.34 1 6 1C7.66 1 9 2.43 9 4.2V6"
+					stroke="#4338ca"
+					stroke-width="1.5"
+					stroke-linecap="round"
+				/>
+				<rect x="1.5" y="6" width="9" height="6.8" rx="1.8" fill="#4338ca" />
+			</svg>
+			<span>AES-256-GCM</span>
+			<span class="sep">·</span>
+			<span>P2P</span>
+			<span class="sep">·</span>
+			<span class="note">Device-only key</span>
 		</div>
 
 		<div class="phone">
-			<img src="../../static/images/projects/beam/phone.jpg" alt="" />
+			<img src="../../static/images/projects/beam/phone.webp" alt="" />
 		</div>
 	</body>
 </html>

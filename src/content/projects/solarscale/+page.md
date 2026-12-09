@@ -1,5 +1,6 @@
 ---
 title: 'Solarscale'
+order: 6
 date: '2026-11-26'
 summary: 'A 3D model of the Solar System in the browser, built by five Gemini 4 Neon agents working in parallel in Antigravity and deployed to Cloudflare Workers through the Cloudflare MCP server.'
 kind: 'Swarm-built 3D web app'
@@ -17,7 +18,7 @@ tags:
   - AI agents
   - MCP
   - Cloudflare Workers
-cover: '/images/projects/solarscale/cover.jpg'
+cover: '/images/projects/solarscale/cover.webp'
 coverAlt: 'A 3D view of the Solar System with the Sun at the centre, planets along glowing orbits, an asteroid belt, scale-mode controls at the top and an Earth info card on the right'
 liveUrl: 'https://solarscale.philip-bd6.workers.dev'
 repoUrl: 'https://github.com/c-j-p-nordquist/solarscale'
@@ -52,3 +53,9 @@ From the same agent session, the Cloudflare MCP server looked at how my existing
 - **True Size.** Real relative diameters on compact orbits.
 - **True Scale.** Real sizes and real distances.
 - **Compare.** Planets side by side by size.
+
+## What worked, what didn't
+
+Splitting by file boundary worked well for independent modules like procedural textures, dataset constants and browser verification. Where agents touched shared contracts — the scale-mode state, camera focus targets and UI controls — small interface drift crept in and took a dedicated integration pass to clean up.
+
+True Scale (1:1) was also a reminder that Three.js hates extreme ratios: placing tiny spheres millions of units from the origin pushes camera clipping planes and WebGL depth precision hard, so jumping to a planet cleanly needed tighter camera framing and near/far bounds than the initial pass produced. Overall, a swarm saves real time when pieces are genuinely separable and a separate browser-testing agent catches visual bugs; for tightly coupled refactors, one focused agent in a single thread is still faster and simpler.
