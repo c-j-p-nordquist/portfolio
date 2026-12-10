@@ -3,7 +3,7 @@
 	const ROWS = 5;
 	const START = { r: 2, c: 0 };
 	const GOAL = { r: 2, c: COLS - 1 };
-	/** What a leap over one firepot costs a jumper, in steps. */
+	/** What a leap over one Palisade costs a jumper, in steps. */
 	const LEAP_COST = 3;
 
 	const DEFAULT_POTS = ['0,3', '1,3', '2,3', '3,3', '1,6', '3,6', '4,6'];
@@ -11,13 +11,13 @@
 
 	let tool = $state('firepot'); // 'firepot' | 'tower'
 
-	// Two firepot walls with a tower set into the second one: walkers wind round both,
-	// jumpers leap the first and have to find a firepot to leap in the second.
+	// Two Palisade walls with a tower set into the second one: walkers wind round both,
+	// jumpers leap the first and have to find a Palisade to leap in the second.
 	let firepots = $state(new Set(DEFAULT_POTS));
 	let towers = $state(new Set(DEFAULT_TOWERS));
 	let waveActive = $state(false);
 	let foeStep = $state(0);
-	let statusNote = $state('Click or tap any tile to place or remove a firepot or a tower.');
+	let statusNote = $state('Click or tap any tile to place or remove a Palisade or a tower.');
 
 	function key(r, c) {
 		return `${r},${c}`;
@@ -27,7 +27,10 @@
 		return (r === START.r && c === START.c) || (r === GOAL.r && c === GOAL.c);
 	}
 
-	/** Cheapest way across. Towers block everyone; firepots block walkers and cost jumpers a leap. */
+	/**
+	 * Cheapest way across. Towers block everyone; Palisades block walkers and cost jumpers a leap.
+	 * As in the game, a jumper clears one Palisade at a time: a wall two thick stops it.
+	 */
 	function findPath(potSet, towerSet, jumper) {
 		const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(Infinity));
 		const prev = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
@@ -66,6 +69,7 @@
 				const k = key(nr, nc);
 				if (towerSet.has(k)) continue;
 				if (potSet.has(k) && !jumper) continue;
+				if (potSet.has(k) && potSet.has(key(bestR, bestC))) continue;
 
 				const stepCost = potSet.has(k) ? LEAP_COST : 1;
 				const cand = dist[bestR][bestC] + stepCost;
@@ -125,7 +129,7 @@
 		statusNote =
 			tool === 'tower'
 				? 'Placed a tower. Nothing gets past it.'
-				: 'Placed a firepot. Walkers go round; jumpers may leap it.';
+				: 'Placed a Palisade. Walkers go round; jumpers may leap a single one.';
 	}
 
 	function sendWave() {
@@ -171,7 +175,7 @@
 	id="demo"
 	class="specimen-card"
 	role="region"
-	aria-label="Interactive pathfinding demo for Where the Light Holds"
+	aria-label="Interactive pathfinding demo for Ash & Briar"
 >
 	<div class="specimen-header">
 		<div>
@@ -179,8 +183,8 @@
 				Interactive preview <span aria-hidden="true">/</span> Walkers and jumpers
 			</p>
 			<p class="specimen-sub">
-				Walkers go round firepots. Jumpers leap them when the way round is longer. Only a tower
-				stops both.
+				Walkers go round Palisades. Jumpers leap a single one when the way round is longer, but a
+				wall two thick or a tower stops them.
 			</p>
 		</div>
 		<div class="specimen-controls">
@@ -191,7 +195,7 @@
 				aria-pressed={tool === 'firepot'}
 				onclick={() => (tool = 'firepot')}
 			>
-				<span class="dot pot-dot" aria-hidden="true"></span> Firepot
+				<span class="dot pot-dot" aria-hidden="true"></span> Palisade
 			</button>
 			<button
 				type="button"
@@ -233,8 +237,8 @@
 						? ', Tower'
 						: hasPot
 							? leapIdx !== -1
-								? ', Firepot, jumpers leap here'
-								: ', Firepot'
+								? ', Palisade, jumpers leap here'
+								: ', Palisade'
 							: walkIdx !== -1
 								? ', Walker path'
 								: leapIdx !== -1
