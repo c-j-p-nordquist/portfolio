@@ -7,20 +7,10 @@ export async function load({ params, data }) {
 	if (!importer) throw error(404, 'Project not found');
 
 	const project = await importer();
+	const { meta, ...navigation } = data;
 
 	return {
 		content: project.default,
-		metadata: {
-			...project.metadata,
-			...data.meta,
-			slug: data.slug,
-			index: data.index,
-			total: data.total,
-			allProjects: data.allProjects,
-			prevProject: data.prevProject,
-			nextProject: data.nextProject,
-			firstProject: data.firstProject,
-			lastProject: data.lastProject
-		}
+		metadata: { ...meta, ...navigation }
 	};
 }

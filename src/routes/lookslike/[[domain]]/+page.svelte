@@ -1,6 +1,8 @@
 <script>
+	import Icon from '#lib/components/Icon.svelte';
+	import { onDestroy } from 'svelte';
 	import { page } from '$app/state';
-	import { SITE_URL, OG_IMAGE, NAME, EMAIL } from '#lib/site.js';
+	import { SITE_URL, OG_IMAGE, NAME } from '#lib/site.js';
 	import { TECHNIQUES, generate, parseDomain } from '#lib/lookalike/variants.js';
 	import {
 		check,
@@ -13,9 +15,9 @@
 		LEVEL_ORDER
 	} from '#lib/lookalike/dns.js';
 
-	const title = 'Lookalike domain scanner';
+	const title = 'Lookslike · Domain scanner';
 	const description =
-		'Find registered typo and lookalike variants of your domain, and which of them are configured to receive email. Runs in your browser over DNS-over-HTTPS, or from a terminal with curl.';
+		'Lookslike checks the DNS records of domains that resemble yours, including mail and address records. Use it in your browser or from a terminal.';
 	const host = SITE_URL.replace(/^https?:\/\//, '');
 
 	// /lookslike/example.se, /lookslike?domain=example.se and /lookslike?example.se all prefill.
@@ -40,6 +42,7 @@
 	let liveStatus = $state('');
 	let stop = false;
 	let activeController = null;
+	onDestroy(stopScan);
 
 	let hasQueryDomain = $derived(Boolean(page.params.domain || preset(page.url, page.params)));
 	let enabledIds = $derived(new Set(TECHNIQUES.filter((t) => enabled[t.id]).map((t) => t.id)));
@@ -167,15 +170,12 @@
 </svelte:head>
 
 <div class="site-container lookslike">
-	<header class="ll-hero fade-up">
-		<p class="eyebrow">
-			Tool <span aria-hidden="true">/</span> DNS <span aria-hidden="true">/</span> Phishing defence
-		</p>
-		<h1>Lookalike<br /><span class="accent">domain scanner</span></h1>
-		<p class="ll-lede">
-			Enter a domain to see which typo and lookalike versions of it are already registered, and
-			which of those are configured to receive email (and replies). The scan runs in your browser;
-			the only requests go to a public DNS resolver.
+	<a href="/#tools" class="text-link"><Icon name="back" size={16} />All projects</a>
+	<header class="ll-hero">
+		<h1>Lookslike<span class="accent" aria-hidden="true">.</span></h1>
+		<p class="lead">
+			Check common misspellings and lookalikes of your domain for DNS records. See which ones point
+			to a server and which have mail records.
 		</p>
 	</header>
 
@@ -184,6 +184,7 @@
 			<label class="ll-field">
 				<span class="eyebrow">Domain or email address</span>
 				<input
+					disabled={running}
 					type="text"
 					bind:value={input}
 					placeholder="example.se"
@@ -194,24 +195,27 @@
 					aria-describedby={error ? 'll-error' : undefined}
 				/>
 			</label>
-			<select bind:value={provider} aria-label="DNS resolver">
+			<select disabled={running} bind:value={provider} aria-label="DNS resolver">
 				<option value="cf">Cloudflare DNS</option>
 				<option value="google">Google DNS</option>
 			</select>
 			{#if running}
 				<button type="button" class="button secondary" onclick={stopScan}>Stop</button>
 			{:else}
-				<button type="submit" class="button primary">Scan <span aria-hidden="true">→</span></button>
+				<button type="submit" class="button primary">Scan <Icon name="arrow" size={16} /></button>
 			{/if}
 		</div>
-		{#if !input.trim() && !running}
-			<div class="ll-example">
+		<div class="ll-example">
+			{#if !input.trim() && !running}
 				<button type="button" onclick={tryExample}>Try nordquist.me</button>
-			</div>
-		{/if}
+			{/if}
+			<p>
+				Your browser sends domain names to a public DNS resolver. If one fails, it tries the other.
+			</p>
+		</div>
 		<p id="ll-error" class="ll-error" role="alert">{error}</p>
 
-		<fieldset>
+		<fieldset disabled={running}>
 			<legend class="eyebrow">
 				Techniques to check{#if estimate}<span aria-hidden="true">/</span>{estimate} variants{/if}
 			</legend>
@@ -230,6 +234,7 @@
 
 	{#if scanned}
 		<section class="ll-results" aria-label="Scan results">
+			<h2>Results for {target}</h2>
 			<dl class="ll-counts">
 				<div>
 					<dt class="eyebrow">Variants checked</dt>
@@ -264,7 +269,8 @@
 				</div>
 			</div>
 
-			<div class="ll-table">
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll wide results.) -->
+			<div class="ll-table" role="region" aria-label="Result details" tabindex="0">
 				{#if visible.length}
 					<table>
 						<caption class="sr-only">Lookalike domain scan results for {target}</caption>
@@ -293,75 +299,52 @@
 					<p class="ll-empty">
 						{running
 							? `Checking ${rows.length} variants of ${target}…`
-							: `None of the ${rows.length} variants of ${target} are registered.`}
+							: `No registrations found among the ${rows.length} variants checked.`}
 					</p>
 				{/if}
 			</div>
 
 			<div class="ll-legend">
 				<p>
-					<span class="ll-pill mail">Email ready</span> has MX records, so it is configured to receive
-					mail (and replies)
+					<span class="ll-pill mail">Email ready</span> has a mail server record
 				</p>
 				<p><span class="ll-pill web">Live</span> points to a server</p>
-				<p><span class="ll-pill parked">Registered</span> taken, but points nowhere yet</p>
+				<p>
+					<span class="ll-pill parked">Registered</span> has name servers but no IPv4 or mail record was
+					found
+				</p>
 			</div>
 		</section>
 	{/if}
 
 	<section class="ll-notes">
 		<div>
-			<p class="eyebrow">From a terminal</p>
-			<h2>Works with curl</h2>
+			<h2>From a terminal</h2>
 			<p>
-				The same address answers in plain text when the request doesn't come from a browser. Add
-				<code>?format=json</code> for JSON, <code>?list</code> to print every variant for local resolution,
-				or call it with no domain for all options.
+				Use curl to get plain text, or add <code>?format=json</code> for JSON. Terminal requests pass
+				the domain through this site’s server.
 			</p>
 			<pre><code>curl {host}/lookslike/{curlTarget}</code></pre>
 			<p>
-				Each terminal request runs up to 45 DNS lookups (highest-probability variants first) and
-				prints a <code>?from=N</code> command to continue — or pipe <code>?list</code> to
-				<code>dig</code> locally for an unlimited scan. The domain passes through this site's server when
-				run from curl, and nothing is stored either way.
+				Each request runs up to 45 DNS lookups and prints a command to continue. Use <code
+					>?list</code
+				> to get just the names, or omit the domain to see all options.
 			</p>
 		</div>
 		<div>
-			<p class="eyebrow">Method</p>
-			<h2>How it works, and where it falls short</h2>
+			<h2>Reading the results</h2>
 			<ul>
 				<li>
-					It builds variants of your name (dropped, doubled, swapped and neighbouring-key letters,
-					lookalike characters such as <code>rn</code> for <code>m</code> or Cyrillic
-					<code>а</code> for <code>a</code>, single bit flips, other endings) and asks a DNS
-					resolver for each one's name servers.
+					Lookslike checks for name servers. It can miss registrations with no name servers, and
+					some registries reject mixed scripts.
 				</li>
 				<li>
-					A registered domain isn't proof of bad intent. Many are parked by resellers, or belong to
-					an unrelated company with a similar name.
-				</li>
-				<li>
-					A domain can be registered without name servers, in which case it shows as unregistered
-					here. Treat the list as a lower bound.
-				</li>
-				<li>
-					Some registries refuse mixed-script names, so many of the international variants can never
-					be registered at all.
+					A matching name may belong to a different business or a reseller. A mail record alone
+					tells you very little about who controls a domain or why.
 				</li>
 			</ul>
 		</div>
 	</section>
-
-	<aside class="ll-author" aria-label="About the author">
-		<p>
-			Built by {NAME}, platform &amp; security engineer in Sweden.
-			<a href="/">All projects</a>
-			<span aria-hidden="true">·</span>
-			<a href="/about">About &amp; resume</a>
-			<span aria-hidden="true">·</span>
-			<a href="mailto:{EMAIL}">Email me</a>
-		</p>
-	</aside>
 </div>
 
 <style>
@@ -372,7 +355,9 @@
 		--web-bg: #f3e6cc;
 		--free: #1f6f47;
 		--free-bg: #dfeee3;
-		padding: 64px 0 96px;
+		padding: 20px 0 72px;
+		max-width: 1000px;
+		overflow-wrap: anywhere;
 	}
 	:global(:root[data-theme='dark']) .lookslike {
 		--mail: #ff9684;
@@ -398,23 +383,24 @@
 	.dom,
 	.rec,
 	dd {
-		font-family: 'Geist Mono', ui-monospace, monospace;
+		font-family: 'Geist Mono Variable', ui-monospace, monospace;
 	}
 
-	.ll-hero h1 {
-		margin: 14px 0 24px;
+	.ll-hero {
+		margin-block: 36px;
 	}
-	.ll-lede {
-		max-width: 62ch;
-		font-size: 17px;
-		line-height: 1.65;
-		color: var(--muted);
+	.ll-hero h1 {
+		margin-bottom: 18px;
+	}
+	.lead {
+		max-width: 60ch;
 	}
 
 	.ll-form {
-		margin-top: 44px;
-		padding-top: 28px;
-		border-top: 1px solid var(--line);
+		background: var(--panel);
+		padding: clamp(18px, 3vw, 34px);
+		border: 1px solid var(--line);
+		border-radius: 14px;
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
@@ -427,6 +413,7 @@
 	}
 	.ll-field {
 		flex: 1 1 280px;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -436,8 +423,8 @@
 		height: 46px;
 		padding: 0 14px;
 		border: 1px solid var(--line);
-		border-radius: 4px;
-		background: var(--panel);
+		border-radius: 7px;
+		background: var(--paper);
 		color: var(--ink);
 		font-size: 15px;
 	}
@@ -455,26 +442,21 @@
 	}
 	.ll-example {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
 		align-items: center;
+		font-size: 14px;
+		color: var(--muted);
 		margin-top: -8px;
 	}
 	.ll-example button {
-		display: inline-block;
-		padding: 6px 12px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: transparent;
-		font-size: 13px;
-		color: var(--muted);
-		cursor: pointer;
-	}
-	.ll-example button:hover {
-		border-color: var(--blue);
 		color: var(--blue);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		min-height: 32px;
 	}
-	.ll-example button:focus-visible {
-		outline: 2px solid var(--blue);
-		outline-offset: 3px;
+	fieldset {
+		min-width: 0;
 	}
 	.ll-error {
 		color: var(--mail);
@@ -509,6 +491,7 @@
 		color: var(--muted);
 	}
 	.ll-chip input:checked + span {
+		background: var(--paper);
 		border-color: var(--blue);
 		color: var(--blue);
 	}
@@ -611,7 +594,7 @@
 	}
 	th {
 		font:
-			500 11px/1.6 'Geist Mono',
+			500 11px/1.6 'Geist Mono Variable',
 			ui-monospace,
 			monospace;
 		text-transform: uppercase;
@@ -692,7 +675,7 @@
 		padding-top: 48px;
 		border-top: 1px solid var(--line);
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 64px;
 		font-size: 15px;
 		line-height: 1.65;
@@ -707,11 +690,13 @@
 		margin: 18px 0;
 		padding: 14px 16px;
 		border: 1px solid var(--line);
-		border-radius: 4px;
-		background: var(--panel);
+		border-radius: 7px;
+		background: var(--paper);
 		color: var(--ink);
 		font-size: 13px;
 		overflow-x: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 	.ll-notes :not(pre) > code {
 		font-size: 0.9em;
@@ -725,43 +710,40 @@
 		list-style: square;
 	}
 
-	.ll-author {
-		margin-top: 56px;
-		padding-top: 24px;
-		border-top: 1px solid var(--line);
-		font-size: 14px;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-	.ll-author a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-decoration-color: var(--line);
-		text-underline-offset: 3px;
-	}
-	.ll-author a:hover {
-		color: var(--blue);
-		text-decoration-color: var(--blue);
-	}
-	.ll-author span[aria-hidden='true'] {
-		margin-inline: 6px;
-	}
-
 	@media (max-width: 860px) {
 		.ll-notes {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 44px;
 		}
 	}
 	@media (max-width: 720px) {
 		.lookslike {
-			padding: 40px 0 64px;
+			padding: 12px 0 48px;
 		}
 		.ll-counts {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.ll-counts dd {
 			font-size: 28px;
+		}
+	}
+	@media (max-width: 620px) {
+		.ll-row {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.ll-field {
+			grid-column: 1/-1;
+		}
+		select {
+			padding-inline: 6px;
+			min-width: 0;
+		}
+		.ll-row .button {
+			padding-inline: 12px;
+		}
+		.ll-hero {
+			margin-block: 24px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

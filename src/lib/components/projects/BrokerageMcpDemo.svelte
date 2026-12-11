@@ -54,8 +54,7 @@
   "max_loss_at_stop": "$928.00 (0.74% NLV)",
   "status": "advisory_only"
 }`,
-			gateNote:
-				'Pure calculation: returns the same sizing bounds in both modes; only submit_order() gates live staging.'
+			gateNote: 'Both modes return the same calculation. Only an order request needs approval.'
 		},
 		{
 			id: 'submit_order',
@@ -72,7 +71,7 @@
 			checks: [
 				{ ok: true, label: 'Bracket legs (stop_loss + take_profit) validated' },
 				{ ok: true, label: 'Appended to local SQLite audit log (row #042)' },
-				{ ok: true, label: 'Dry-run preview returned before any wire transmit' }
+				{ ok: true, label: 'Preview returned before sending anything to the broker' }
 			],
 			responseDemo: `{
   "mode": "demo_dry_run",
@@ -105,12 +104,9 @@
 >
 	<div class="mcp-header">
 		<div>
-			<p class="eyebrow">
-				Interactive preview <span aria-hidden="true">/</span> Tool boundary &amp; dry-run gate
-			</p>
+			<p class="eyebrow">Order preview simulator</p>
 			<p class="mcp-sub">
-				Three of the twelve tools: read-only <code>position_size()</code> returns the same
-				calculation in both modes, while <code>submit_order()</code> switches to human-gated live staging.
+				Switch between the demo and live settings to compare their responses. Both use sample data.
 			</p>
 		</div>
 		<div class="mode-switch" role="group" aria-label="Broker mode">
@@ -121,7 +117,7 @@
 				aria-pressed={mode === 'demo'}
 				onclick={() => (mode = 'demo')}
 			>
-				MODE=demo
+				Demo
 			</button>
 			<button
 				type="button"
@@ -130,7 +126,7 @@
 				aria-pressed={mode === 'live'}
 				onclick={() => (mode = 'live')}
 			>
-				MODE=live
+				Simulate live
 			</button>
 		</div>
 	</div>
@@ -166,7 +162,7 @@
 
 		<div class="mcp-pane">
 			<p class="eyebrow pane-label">
-				3. Returned payload ({mode === 'demo' ? 'Synthetic demo feed' : 'Live human-gated'})
+				3. Returned payload ({mode === 'demo' ? 'Demo' : 'Simulated live'})
 			</p>
 			<pre class="mcp-code"><code
 					>{mode === 'demo' ? active.responseDemo : active.responseLive}</code
@@ -222,7 +218,7 @@
 	}
 	.mode-btn {
 		font:
-			11px/1 'Geist Mono',
+			11px/1 'Geist Mono Variable',
 			ui-monospace,
 			monospace;
 		padding: 9px 12px;
@@ -233,7 +229,7 @@
 	}
 	.mode-btn.active {
 		background: var(--blue);
-		color: #fff;
+		color: var(--paper);
 	}
 	.tool-tabs {
 		display: grid;
@@ -266,7 +262,7 @@
 	}
 	.tool-name {
 		font:
-			500 13px/1.3 'Geist Mono',
+			500 13px/1.3 'Geist Mono Variable',
 			ui-monospace,
 			monospace;
 	}
@@ -297,10 +293,12 @@
 		background: var(--paper) !important;
 		color: var(--ink) !important;
 		font:
-			12px/1.55 'Geist Mono',
+			12px/1.55 'Geist Mono Variable',
 			ui-monospace,
 			monospace !important;
 		overflow-x: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 	.checks-box {
 		margin-top: 4px;
@@ -331,7 +329,7 @@
 	}
 	.check-mark {
 		color: var(--blue);
-		font-family: 'Geist Mono', ui-monospace, monospace;
+		font-family: 'Geist Mono Variable', ui-monospace, monospace;
 		font-weight: 600;
 		flex-shrink: 0;
 	}

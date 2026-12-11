@@ -1,17 +1,10 @@
 ---
-title: 'Hardened GitOps bootstrap'
+title: 'GitOps bootstrap'
 order: 1
 date: '2026-11-15'
-summary: 'A Go CLI that installs Argo CD on a Kubernetes cluster from a lock file where every image is pinned by digest and verified against its upstream signer, then audits the live cluster against a hardening baseline.'
-kind: 'CLI for Kubernetes'
-pitch: 'Hardening a new Kubernetes cluster usually gets left for later. This CLI does it at install time: it sets up Argo CD from signature-verified images, only applies a plan you approved by its hash, and then audits the live cluster and reports what still fails.'
-stats:
-  - value: '6'
-    label: 'components pinned'
-  - value: '17/18'
-    label: 'images signature-verified'
-  - value: '14 days'
-    label: 'minimum release soak'
+kind: 'Kubernetes CLI'
+summary: 'I wrote a Go tool to install Argo CD on Kubernetes and audit the result. On a fresh cluster, three of the six checks fail.'
+pitch: 'A command-line tool that installs Argo CD and reports which security checks a new cluster still fails.'
 tags:
   - Go
   - Kubernetes
@@ -23,42 +16,31 @@ repoUrl: 'https://github.com/c-j-p-nordquist/argocd-kargo-deploy'
 published: true
 ---
 
-Setting up GitOps on a new cluster usually starts the same way: install Argo CD from a chart, trust whatever images it pulls and promise to harden it later. I wanted a tool that does that first hour properly and shows its work.
+I wanted to know two things before handing a new cluster over to GitOps. Could I account for every image I was about to install? And would I know if the cluster I ended up with differed from the one I’d reviewed?
 
-This is the first finished slice of a larger toolkit. The plan is a full platform with Kargo, Kyverno, cert-manager and External Secrets Operator. Today it installs Argo CD and audits the result.
+## The image I couldn’t verify
 
-## What gets verified
+A lock file pins every chart and container image by digest. When I generate it, the tool checks each signature against the upstream project’s signing identity. That meant supporting several approaches, including keyless signatures for Argo CD, signed build provenance for Kyverno and a long-lived key for cert-manager.
 
-Every chart and image is pinned by digest in a lock file, and each image is verified when the lock is generated. Upstreams sign in different ways, so the lock records which method applies: keyless cosign signatures for Argo CD, Dex, Kargo and External Secrets Operator, signed SLSA provenance for Kyverno, and a pinned long-lived key for cert-manager. Redis publishes nothing to verify, so the lock marks it as unverified rather than hiding it.
+Of the 18 images in the lock, I could verify 17. Redis didn’t publish a signature I could check, so its entry says **unverified**. The lock covers six components. So far, the installer handles Argo CD.
 
-Charts are rendered once into plain manifests that live in the repository, so Helm isn't needed at install time and an upgrade is a diff you can read. The trade-off is giving up dynamic Helm templating and install hooks at runtime, which means customising a release takes an explicit render step rather than a quick flag override — worth it for an auditable install diff. A release also has to be 14 days old before the tool will adopt it.
+## Reviewing the exact install
 
-## Installing with a coding agent
+I render the Helm charts into plain Kubernetes manifests and commit them to Git. That gives me a readable diff on every upgrade. The cost is that changing a chart setting means rendering it again. The tool also waits 14 days before adopting a release.
 
-The installer never prompts interactively. It prints its questions as structured data, with the security consequence of each option, so you can work through them with a coding agent. Picking an option that weakens the baseline requires a written acknowledgement.
+The installer returns its questions as structured data so I can work through the options with a coding agent. Each option explains its security implications. Choices that weaken the baseline require a written acknowledgement.
 
-Those answers produce a plan with a content hash. `apply` only accepts that hash, refuses the plan if any file changed after you approved it and makes you name the cluster explicitly.
+The answers produce a plan with a content hash. I pass that hash and the cluster name to `apply`. If a file has changed since I approved the plan, the installation stops.
 
-## The audit
+## What the audit caught
 
-`verify` checks the live cluster against concrete guidance — Kubernetes Pod Security Standards, the NSA/CISA Kubernetes Hardening Guide, the CIS Kubernetes Benchmark and SLSA provenance rules — and names the control each check comes from. After a fresh install:
+On the test cluster, `verify` confirmed that the running images matched the lock, the platform namespaces enforced restricted Pod Security and no platform service was exposed outside the cluster.
 
-```
-PASS    Every running image is the one pinned in the component lock
-PASS    Platform namespaces enforce the restricted Pod Security Standard
-PASS    No platform service is exposed outside the cluster
-FAIL    Platform namespaces deny all traffic by default
-FAIL    Argo CD's built-in admin account is disabled
-FAIL    Argo CD's default project allows nothing
+It also found three gaps. Traffic was still allowed by default, Argo CD’s built-in admin account was active and its default project still granted permissions. I kept those checks in the report so I could see exactly what I’d need to change before using the installation in production.
 
-3 of 6 checks passed.
-```
+## Reproduce the audit
 
-The three failing checks are parts of the baseline the installer doesn't configure yet. Rather than leaving them out until they pass, the audit checks the full baseline from day one so the remaining gaps stay visible.
-
-## Run it locally
-
-This clones the repo, starts a throwaway k3s cluster in a container, installs Argo CD on it and runs the audit:
+This starts a throwaway k3s cluster in Docker, installs Argo CD and runs the checks.
 
 ```bash
 git clone https://github.com/c-j-p-nordquist/argocd-kargo-deploy.git
@@ -66,5 +48,3 @@ cd argocd-kargo-deploy
 docker compose --profile e2e up -d --wait k3s
 docker compose --profile e2e run --rm --build e2e-install
 ```
-
-Next up: closing those three gaps, and letting Argo CD install the rest of the platform from Git.

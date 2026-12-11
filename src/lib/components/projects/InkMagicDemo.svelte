@@ -73,8 +73,7 @@
 		}
 	];
 
-	// Default to 火 (Fire) so the interactive preview complements the 山 screenshots below.
-	let selectedIdx = $state(1);
+	let selectedIdx = $state(0);
 	let strokeStep = $state(0);
 	let soundEnabled = $state(true);
 	let audioCtx = null;
@@ -152,9 +151,7 @@
 >
 	<div class="ink-header">
 		<div>
-			<p class="eyebrow">
-				Interactive preview <span aria-hidden="true">/</span> Practice grid &amp; reveal
-			</p>
+			<p class="eyebrow">Writing practice</p>
 			<p class="ink-sub">
 				Click or tap the <span lang="zh-Hant">米字格</span> grid to write each stroke. After the last
 				one, the ink turns into a drawing.
@@ -179,20 +176,13 @@
 				aria-pressed={soundEnabled}
 				onclick={() => (soundEnabled = !soundEnabled)}
 			>
-				{soundEnabled ? 'Sound: On' : 'Sound: Muted'}
+				{soundEnabled ? 'Sound on' : 'Sound off'}
 			</button>
 		</div>
 	</div>
 
 	<div class="ink-body">
-		<button
-			type="button"
-			class="mizige-stage"
-			onclick={advanceStroke}
-			aria-label={isRevealed
-				? `Reset ${active.char}`
-				: `Draw stroke ${strokeStep + 1} of ${active.strokes.length} for ${active.char}`}
-		>
+		<button type="button" class="mizige-stage" onclick={advanceStroke}>
 			<svg viewBox="0 0 200 200" class="mizige-svg" aria-hidden="true">
 				<!-- Classic 米字格 practice guide lines -->
 				<rect x="6" y="6" width="188" height="188" rx="6" class="grid-border" />
@@ -229,7 +219,8 @@
 				{#if isRevealed}
 					<span aria-hidden="true">★</span> Revealed {active.meaning} · Tap to trace again
 				{:else}
-					Stroke {strokeStep} / {active.strokes.length} · Tap grid to write next stroke
+					Tap to write stroke {strokeStep + 1} of {active.strokes.length}
+					<span class="sr-only">for {active.char}</span>
 				{/if}
 			</span>
 		</button>
@@ -240,13 +231,13 @@
 				<div>
 					<h3>{active.meaning}</h3>
 					<p class="eyebrow">
-						Mandarin: {active.pinyin} <span aria-hidden="true">/</span> Cantonese: {active.jyutping}
+						Mandarin {active.pinyin} <span aria-hidden="true">/</span> Cantonese {active.jyutping}
 					</p>
 				</div>
 			</div>
 
 			<div class="vocab-list">
-				<p class="eyebrow">Example words, shown after the reveal</p>
+				<p class="eyebrow">Example words</p>
 				<div class="vocab-cards">
 					{#each active.words as w}
 						<div class="vocab-card" class:unlocked={isRevealed}>
@@ -461,10 +452,8 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		opacity: 0.72;
-		transition:
-			opacity 0.25s,
-			border-color 0.25s;
+		opacity: 1;
+		transition: border-color 0.25s;
 	}
 	.vocab-card.unlocked {
 		opacity: 1;
@@ -485,7 +474,7 @@
 	}
 	.vocab-reading {
 		font:
-			11px/1.35 'Geist Mono',
+			11px/1.35 'Geist Mono Variable',
 			ui-monospace,
 			monospace;
 		color: var(--muted);
@@ -503,7 +492,7 @@
 		padding: 11px 16px;
 		border-radius: 4px;
 		background: var(--blue);
-		color: #fff;
+		color: var(--paper);
 		border: 0;
 		cursor: pointer;
 	}

@@ -84,7 +84,13 @@ function findCwebp() {
 	return null;
 }
 
-const needsWebp = IMAGES.some((img) => img.output.endsWith('.webp'));
+// Pass one or more template names to rebuild just those images.
+const requested = process.argv.slice(2);
+const images = requested.length
+	? IMAGES.filter((image) => requested.includes(image.source))
+	: IMAGES;
+if (!images.length) throw new Error('No matching image templates');
+const needsWebp = images.some((img) => img.output.endsWith('.webp'));
 const cwebp = needsWebp ? findCwebp() : null;
 
 if (needsWebp && !cwebp) {
@@ -92,7 +98,7 @@ if (needsWebp && !cwebp) {
 	process.exit(1);
 }
 
-for (const { source, output, size, scale = 1, webpQuality = 88 } of IMAGES) {
+for (const { source, output, size, scale = 1, webpQuality = 88 } of images) {
 	const sourcePath = path.join(__dirname, source);
 	const outputPath = path.join(__dirname, '..', 'static', 'images', output);
 	const isWebp = output.endsWith('.webp');
@@ -106,6 +112,8 @@ for (const { source, output, size, scale = 1, webpQuality = 88 } of IMAGES) {
 			[
 				'--headless=new',
 				'--disable-gpu',
+				// The offline social template imports the same terrain module as the home page.
+				...(source === 'og-philip.html' ? ['--allow-file-access-from-files'] : []),
 				`--window-size=${size}`,
 				`--force-device-scale-factor=${scale}`,
 				'--hide-scrollbars',

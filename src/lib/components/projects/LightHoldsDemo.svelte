@@ -23,6 +23,17 @@
 		return `${r},${c}`;
 	}
 
+	function tileLabel(r, c) {
+		const k = key(r, c);
+		if (r === START.r && c === START.c) return 'Gate';
+		if (r === GOAL.r && c === GOAL.c) return 'Hall';
+		if (towers.has(k)) return 'Tower';
+		if (firepots.has(k)) return leapIndex.has(k) ? 'Palisade, jumpers leap here' : 'Palisade';
+		if (walkIndex.has(k)) return 'Walker path';
+		if (leapIndex.has(k)) return 'Jumper path';
+		return 'Open tile';
+	}
+
 	function isEndpoint(r, c) {
 		return (r === START.r && c === START.c) || (r === GOAL.r && c === GOAL.c);
 	}
@@ -129,7 +140,7 @@
 		statusNote =
 			tool === 'tower'
 				? 'Placed a tower. Nothing gets past it.'
-				: 'Placed a Palisade. Walkers go round; jumpers may leap a single one.';
+				: 'Placed a Palisade. Walkers go round. Jumpers may leap a single one.';
 	}
 
 	function sendWave() {
@@ -138,7 +149,7 @@
 			typeof window !== 'undefined' &&
 			window.matchMedia('(prefers-reduced-motion: reduce)').matches
 		) {
-			statusNote = `Wave checked (reduced motion): walkers take ${walkPath.length} tiles; jumpers take ${leapPath.length} tiles with ${leaps} ${leaps === 1 ? 'leap' : 'leaps'}.`;
+			statusNote = `Walkers take ${walkPath.length} tiles. Jumpers take ${leapPath.length} tiles with ${leaps} ${leaps === 1 ? 'leap' : 'leaps'}.`;
 			return;
 		}
 		waveActive = true;
@@ -164,7 +175,7 @@
 			} else {
 				waveActive = false;
 				foeStep = 0;
-				statusNote = `Wave complete: walkers took ${walkPath.length} tiles; jumpers took ${leapPath.length} tiles with ${leaps} ${leaps === 1 ? 'leap' : 'leaps'}.`;
+				statusNote = `Walkers took ${walkPath.length} tiles. Jumpers took ${leapPath.length} tiles with ${leaps} ${leaps === 1 ? 'leap' : 'leaps'}.`;
 			}
 		}, 240);
 		return () => clearInterval(id);
@@ -233,17 +244,7 @@
 					class:has-tower={hasTower}
 					disabled={isStart || isGoal}
 					onclick={() => toggleTile(r, c)}
-					aria-label="Row {r + 1}, Column {c + 1}{hasTower
-						? ', Tower'
-						: hasPot
-							? leapIdx !== -1
-								? ', Palisade, jumpers leap here'
-								: ', Palisade'
-							: walkIdx !== -1
-								? ', Walker path'
-								: leapIdx !== -1
-									? ', Jumper path'
-									: ''}"
+					aria-label="Row {r + 1}, Column {c + 1}, {tileLabel(r, c)}"
 				>
 					{#if isStart}
 						<span class="tile-tag">GATE</span>
@@ -277,9 +278,9 @@
 	<div class="specimen-footer" aria-live="polite">
 		<span class="eyebrow">{statusNote}</span>
 		<span class="eyebrow">
-			<span class="legend walk" aria-hidden="true"></span> Walkers: {walkPath.length} tiles
+			<span class="legend walk" aria-hidden="true"></span> Walkers {walkPath.length} tiles
 			<span aria-hidden="true">/</span>
-			<span class="legend leap" aria-hidden="true"></span> Jumpers: {leapPath.length} tiles, {leaps}
+			<span class="legend leap" aria-hidden="true"></span> Jumpers {leapPath.length} tiles, {leaps}
 			{leaps === 1 ? 'leap' : 'leaps'}
 		</span>
 	</div>
@@ -315,7 +316,7 @@
 	}
 	.spec-chip {
 		font:
-			12px/1 'Geist Mono',
+			12px/1 'Geist Mono Variable',
 			ui-monospace,
 			monospace;
 		padding: 8px 11px;
@@ -398,11 +399,14 @@
 	}
 	.tile-tag {
 		font:
-			9px/1 'Geist Mono',
+			9px/1 'Geist Mono Variable',
 			ui-monospace,
 			monospace;
 		letter-spacing: 0.08em;
-		color: #eef3e6;
+		color: #ffffff;
+	}
+	.moor-tile:disabled {
+		background: #334e30;
 	}
 	.tower-glyph {
 		color: #fff3cf;
@@ -481,8 +485,8 @@
 			min-height: 32px;
 		}
 		.tile-tag {
-			font-size: 9px;
-			letter-spacing: 0.02em;
+			font-size: clamp(7px, 2vw, 9px);
+			letter-spacing: 0;
 		}
 	}
 </style>

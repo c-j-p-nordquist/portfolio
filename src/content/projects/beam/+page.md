@@ -2,16 +2,9 @@
 title: 'Beam'
 order: 2
 date: '2026-11-29'
-summary: 'Send text, links and files between your own phone and computers from a browser tab. Everything is encrypted on the device before it is sent, and the server only passes along data it cannot read.'
-kind: 'Encrypted sharing between your devices'
-pitch: 'Open it on your computer, scan the code with your phone, and anything you paste or drop on one shows up on the other. There is no app or account, and the key never leaves your devices, so the server in the middle only ever handles data it cannot read.'
-stats:
-  - value: '0'
-    label: 'accounts, installs or stored messages'
-  - value: '256-bit'
-    label: 'device-only encryption key'
-  - value: '1 GB'
-    label: 'per file, device to device'
+kind: 'Browser app'
+summary: 'Beam pairs two browser tabs with a QR code. Paste a link or drop a file on one device and pick it up on the other, without installing an app or creating an account.'
+pitch: 'Move a link, a note or a file between your phone and laptop, even when they’re on different networks.'
 tags:
   - TypeScript
   - React
@@ -24,42 +17,34 @@ liveUrl: 'https://beam.cjptech.se'
 published: true
 ---
 
-Beam moves the small things between your own devices: a link from the laptop to the phone, a photo the other way, a code snippet or a door code. It runs in a browser tab on each device, with no app to install, no account and nothing stored on a server.
+All I wanted was to open a link from my work laptop on my phone. That gets awkward when the laptop is on office Wi-Fi, the phone is on mobile data and I can’t install anything on the laptop.
 
-AirDrop is great until a work laptop, a Linux machine or a different Apple account gets involved. LocalSend solves cross-platform sharing, but still needs an app installed on every device and both devices on the same local network — which breaks on locked-down office Wi-Fi or mobile data. Beam only needs a browser tab and works across networks.
+A browser tab was the one thing I could count on having at both ends.
 
-## How it works
+## Pairing two devices
 
-Open [beam.cjptech.se](https://beam.cjptech.se) on your computer and scan the QR code with your phone (or share the pairing link). Both tabs show the same four-word room code so you can check they match, and each browser remembers its room for next time. Up to 32 devices can share a room; treat the link like a password, since anyone holding it can join.
+Open [Beam](https://beam.cjptech.se) on one device and scan the QR code with the other. Check that the four words match on both screens. The browsers remember the room, so the next transfer starts with a paste.
 
-![The first screen on a new device: a QR code, the room code, and buttons to share or copy the link](/images/projects/beam/pairing.webp)
+![The pairing screen shows the QR code and four words to compare on both devices.](/images/projects/beam/pairing.webp)
 
-From there, paste (`⌘V`), drop a file or type into the box and press **Send** (`⌘↵`). You can broadcast to **Everyone** or pick a single device so the others never even receive ciphertext, and optionally enable **Send on paste**.
+A room can hold up to 32 devices. You can send to everyone or pick one recipient. If you choose a single device, the others don’t receive a copy of the encrypted message.
 
-![Sending from a laptop. Everyone is selected, so the note and the link go to every device in the room](/images/projects/beam/send.webp)
+![A link and a note sent to everyone in the room.](/images/projects/beam/send.webp)
 
-New items land at the top with a **New** tag and one-tap **Copy**, **Open** or **Download** buttons; files over 25 MB ask before downloading. Items live only in open tabs — you can **Pin** one, **Clear list** locally or **Delete everywhere** (with an eight-second undo), and rotate to a **New room** at any time if a link leaks.
+The most recent item is always at the top. On a phone, the first thing I usually want to do is copy the text or open the link, so both actions sit beside the item. Files over 25 MB wait for acceptance.
 
-![The same items on the phone. The newest has a New label, and a 48 MB file waits to be accepted](/images/projects/beam/phone.webp)
+![The same items on the phone, with a 48 MB file waiting for confirmation.](/images/projects/beam/phone.webp)
 
-## Security
+## What travels through the server
 
-The server is a relay that can't read what it relays. Everything else follows from where the key lives.
+The browser generates a 256-bit room key. The pairing link carries it after the `#`, outside the part of the URL sent to the server. Beam removes it from the address bar when the page loads. Anyone with the full link can join, so if it gets shared by mistake, start a new room.
 
-- **The key never leaves your devices.** Each room has a 256-bit key created in the browser. It travels in the part of the link after `#`, which browsers never send to a server, and Beam removes it from the address bar as soon as the page opens.
-- **Everything is encrypted before it is sent.** Messages, files, device names and connection details are encrypted with AES-256-GCM, using keys derived from the room key with HKDF. Each message is tied to its room, sender and recipient and carries its own ID, so the relay can't redirect it, pass it off as coming from another device or replay it.
-- **The server can check, but not read.** Connections go through a Cloudflare Durable Object that stores nothing. To join, a device presents a value derived from the key, and the room's address is a hash of that value, so the server can confirm the device belongs without learning the key. Device IDs come from a secret held by each tab, so one device can't pose as another or knock it offline.
-- **Direct when the network allows it.** Devices connect peer to peer over WebRTC. When a network blocks that, data goes through the relay instead, still encrypted: up to 25 MB per file that way, up to 1 GB directly.
-- **Other devices aren't trusted blindly.** Anything that arrives is rebuilt from a list of allowed fields. Links must be `http` or `https`, previews are only ever made from bytes that actually arrived, never from a web address, and file sizes and the number of transfers at once are capped.
-- **No silent room switching.** If you open a Beam link for another room on a device that is already using one, it asks first and shows both room codes.
-- **A locked-down page.** A strict Content Security Policy allows no inline scripts and lets the page connect only to Beam's own server. HSTS is on, and the relay limits how much each connection can send.
+The browsers derive keys from the room key using HKDF and encrypt messages, files, device names and connection details with AES-GCM. A Cloudflare Durable Object checks a value derived from the key when a device joins. It relays encrypted data without keeping a message history.
 
-### What it doesn't hide
+When the network allows a direct WebRTC connection, files can be up to 1 GB. Otherwise the encrypted transfer goes through the relay, with a 25 MB limit per file.
 
-- **The link is the key.** Anyone who gets it can join the room.
-- **Who talks to whom.** The relay and the STUN servers that set up direct connections (Cloudflare's and Google's) see IP addresses, when devices are online and roughly how much data moves between them, but not what it is. Devices connected directly also see each other's IP address.
-- **The devices themselves.** Encryption protects data on the way. A device that is already compromised can read what it receives.
+## What the design leaves visible
 
-## Reviewed, then redesigned
+The relay and connection services can see metadata such as IP addresses and timing. Directly connected devices also see each other’s IP addresses. A compromised device can read whatever arrives on it.
 
-The first version worked, but a security review with Claude Code found real gaps. A pairing link could silently move a device into someone else's room, the page had no Content Security Policy, and data from other devices went straight into the interface. Those were fixed, Antigravity (a coding agent) took a second pass at the same issues, and the design was then reworked around the two moments that matter most: pairing a new device and grabbing what just arrived on your phone.
+One problem in the first version was especially easy to miss. Opening a pairing link silently moved a device to another room. A review with Claude Code caught it, along with missing checks on incoming data and a missing content security policy. I fixed those issues and used Antigravity for a second pass. Now Beam shows both room codes and asks before switching.
