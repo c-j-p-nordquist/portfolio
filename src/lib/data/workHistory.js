@@ -2,9 +2,9 @@ export const profile = {
 	description:
 		'Philip Nordquist’s work in infrastructure, platform engineering and security at STIM and ExpressVPN, and the decisions behind it.',
 	summary: [
-		'Before I decide how much to invest in reliability, I like to ask what ten minutes offline would mean for the people using the system.',
-		'At ExpressVPN, hundreds of support agents depended on the network I was redesigning. I made sure it could switch providers automatically if a connection failed. Our password manager worked offline, so a brief outage mainly delayed syncing between devices. That gave us time to restore service in another region, a process I automated and tested with the team.',
-		'I started out in technical support, and I still think about the person who gets the call when something breaks. Can they work out what went wrong and fix it without tracking down whoever built it?'
+		'I’m drawn to problems where no one has decided what to build yet. Working across infrastructure, security and software engineering has taught me that understanding how an organisation works often matters as much as understanding the technology.',
+		'At STIM, I help shape our security priorities and build the infrastructure behind our applications. Previously, as a Staff Engineer at ExpressVPN, I helped run the global VPN service and led operational planning for Keys, our password manager.',
+		'I started out in technical support. I still judge my work by how easily other people can understand, maintain and improve what I’ve built.'
 	]
 };
 
@@ -50,9 +50,14 @@ export const workHistory = [
 			'The corporate network redesign led to my promotion to Staff and a move into product operations. From the first design discussions through launch, I was responsible for the operational readiness of ExpressVPN Keys, our password manager. A colleague and I took turns leading weekly releases to 3,000+ VPN servers in more than 150 data centres.',
 		highlights: [
 			{
-				title: 'Monitoring and recovery for Keys',
+				title: 'Running Keys in production',
 				description:
-					'I built the metrics, alerts and dashboards for Keys from scratch and worked with the teams to define how we’d respond to incidents. I automated recovery in a second AWS region. In regular drills we could bring the service back in about 15 minutes.'
+					'I built the metrics, alerts and dashboards for Keys from scratch and worked with the teams to agree on how we’d respond to incidents.'
+			},
+			{
+				title: 'Planning for an outage',
+				description:
+					'What would ten minutes offline mean for someone using Keys? They could still save and use passwords on their device. A brief outage mainly delayed syncing between devices, which gave us time to restore service in another AWS region. I automated that process and we regularly tested it, bringing the service back in about 15 minutes.'
 			},
 			{
 				title: 'Giving the service desk more autonomy',
@@ -93,7 +98,7 @@ export const workHistory = [
 			{
 				title: 'Rollout and handover',
 				description:
-					'I agreed on access rules with security and engineering teams and coordinated a phased rollout across both sites. I worked alongside the engineers in the Philippines so they could run the network independently around the clock.'
+					'Hundreds of support agents relied on the network, so I designed it to switch providers automatically if a connection failed. I agreed on access rules with security and engineering teams and led a phased rollout. I worked alongside the engineers in the Philippines so they could run the network independently.'
 			},
 			{
 				title: 'Identity and remote access',
