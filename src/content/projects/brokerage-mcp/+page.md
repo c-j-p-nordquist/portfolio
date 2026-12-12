@@ -3,16 +3,9 @@ title: 'Brokerage MCP server'
 order: 7
 hasDemo: true
 date: '2026-05-07'
-summary: 'An MCP server that lets AI agents review an Interactive Brokers account and prepare orders, with dry-run previews, an audit log and human approval before anything trades.'
-kind: 'MCP server'
-pitch: 'Built so an AI agent can help review an Interactive Brokers account without being able to place trades on its own. The agent can read positions, size risk and stage orders, and nothing is sent until a human approves it.'
-stats:
-  - value: '12'
-    label: 'workflow tools'
-  - value: '0'
-    label: 'unapproved trades'
-  - value: '1'
-    label: 'SQLite audit log'
+kind: 'Developer tool'
+summary: 'A Python MCP server for Interactive Brokers. Twelve tools cover tasks such as reading positions, calculating exposure and previewing an order.'
+pitch: 'A small set of tools for reviewing a brokerage account with an AI assistant. The demo shows where approval comes in.'
 tags:
   - Python
   - MCP
@@ -27,34 +20,29 @@ published: true
 	import BrokerageMcpDemo from '#lib/components/projects/BrokerageMcpDemo.svelte';
 </script>
 
-I wanted to use Claude and Codex for portfolio reviews without handing a language model the keys to a brokerage account. The Interactive Brokers API is large, and exposing it one endpoint at a time gives an agent too many ways to do the wrong thing. So I built a small MCP server around a fixed set of workflows instead.
+I wanted to review my account with Claude and Codex. The Interactive Brokers API has far more operations than an assistant needs for that conversation. I gave each task its own tool.
 
-## The tools
+## Three of the twelve tools
 
-There are twelve tools, each covering one workflow. `portfolio` returns the account context an agent needs before suggesting anything. `position_size` calculates position size from account value, stop distance and current exposure. `submit_order` stages a bracket order and returns a dry-run preview by default.
+The `portfolio` tool reads an account snapshot. The `position_size` tool calculates a size from the account value, current exposure and distance to a stop. The one I spent the most time thinking about was `submit_order`.
 
-Multi-step judgement is left to the client's prompts and skills. The server only enforces the limits.
+Try switching modes below. The calculation stays the same, but the order preview changes. Both examples use synthetic data.
 
 <BrokerageMcpDemo />
 
-## Safety model
+## Where approval fits
 
-- Demo mode is the default, with synthetic account, market and option data, so anyone can try it without broker credentials
-- Orders are dry-run previews unless live mode and live trading are both explicitly switched on
-- Every mutating action is written to a local SQLite audit log
-- Live submit, cancel and modify are designed to sit behind a human approval step
+The server starts in demo mode and returns a preview by default. Live mode and live trading have separate switches. I designed the client workflow to ask for human approval before submitting, cancelling or modifying an order. The server records each request to change the account in a local SQLite audit log.
 
-## Run it locally
+## Run the demo locally
 
-It runs in demo mode out of the box:
+From the [source repository](https://github.com/c-j-p-nordquist/ai-brokerage-mcp), run these commands to start the server with sample data. No broker credentials are needed.
 
 ```bash
 uv sync
 AGENTIC_BROKERAGE_MCP_BROKER_MODE=demo uv run agentic-brokerage-mcp
 ```
 
-The public repo is extracted from a larger private project, without the agent daemon, backtesting code and personal settings.
+## What I kept
 
-## Then the official one arrived
-
-Interactive Brokers has since released an official connector, which I now use alongside a smaller personal MCP server inside [Trading Co-Pilot](/projects/trading-copilot). I'd still do three things the same way in any agent that can move money: preview first, keep an audit trail and keep the list of tools short.
+I now use the official Interactive Brokers connector alongside a smaller personal server in [Trading Co-Pilot](/projects/trading-copilot). I kept the short tool list and the preview step. In the newer system the assistant’s permissions stop at drafting an order.

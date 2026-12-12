@@ -1,10 +1,9 @@
-// Personal content is based on cv/dist/base.pdf, supplied on 2026-09-17.
+// Based on cv/dist/base.pdf, supplied on 2026-09-17.
 export const profile = {
-	title: 'Platform & security engineer',
 	description:
-		'Philip Nordquist, platform and security engineer in Mantorp, Sweden. Previously Staff Operations Engineer at ExpressVPN.',
+		'Philip Nordquist, platform and security engineer in Mantorp, Sweden. My work at STIM, ExpressVPN and earlier roles in infrastructure and support.',
 	summary:
-		'For the past twelve years I’ve built and operated infrastructure, networks, Kubernetes platforms and security controls. Most of my work is finding weak spots in how systems are built or run and closing them—increasingly with practical AI and automation in the loop. Today I’m DevSecOps Engineer at STIM, and before that I was Staff Operations Engineer at ExpressVPN.'
+		'I’m Philip Nordquist, a platform and security engineer in Mantorp, Sweden. I started out helping people get their websites and email working. Since then I’ve worked on office networks, VPNs and the Kubernetes platform that runs STIM’s applications.'
 };
 
 export const workHistory = [
@@ -14,31 +13,26 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Nov 2023 – Present',
 		description:
-			'Built and now run the Kubernetes platform that hosts STIM’s production applications. My current focus is GitOps with Argo CD and tightening security inside the clusters, alongside security monitoring and incident response.',
+			'I built the Kubernetes platform for our production applications. Today I split my time between running it, limiting what workloads can access and investigating security incidents.',
 		highlights: [
-			'Introduced GitOps with Argo CD across every cluster so shared platform services are deployed and configured the same way everywhere. Now designing how application releases are promoted between environments safely and with little manual work.',
-			'Locking down the clusters with RBAC, admission policies and policy controls so containers get no more access than they need. The aim is zero trust down to the individual workload, so anything that gets into the network has little room to move sideways.',
-			'Built security monitoring and incident response workflows in Microsoft Sentinel across Entra ID, Intune and Microsoft 365, and handle forensic investigations on the security on-call rotation.',
-			'Automated cluster provisioning on VMware with Terraform and Ansible, cutting new-cluster setup from days to about 15 minutes.',
-			'Set up the platform so nodes and clusters can be rebuilt from code, with persistent application data backed up separately.',
-			'Automated server patching with Azure Arc, saving around 100 hours a year of after-hours maintenance.',
-			'Rolled out 1Password for application secrets management across the organisation, beyond its original use for IT credentials.'
+			'I automated cluster provisioning on VMware with Terraform and Ansible. A new cluster takes about 15 minutes to set up, down from several days. We can rebuild the nodes from code and restore application data separately.',
+			'I introduced Argo CD across our clusters so they share the same platform configuration. I’m now working on how application releases move between environments.',
+			'I use role-based access and admission policies to limit what each workload can do. On call, I investigate alerts using the monitoring and response workflows I built in Microsoft Sentinel.',
+			'I automated server patching with Azure Arc and expanded the use of 1Password from IT credentials to application secrets.'
 		]
 	},
 	{
 		company: 'ExpressVPN',
 		position: 'Staff Operations Engineer',
-		location: 'Hong Kong / Remote',
+		location: 'Hong Kong and remote',
 		period: 'Apr 2021 – Jul 2023',
 		description:
-			'Worked on release engineering, observability and anti-censorship across 3,000+ VPN servers and the global proxy fleet, and led operational readiness for the launch of ExpressVPN Keys.',
+			'I led weekly releases across more than 3,000 VPN servers and worked on keeping the service reachable in regions where networks blocked VPN traffic.',
 		highlights: [
-			'Defined the support model and cross-region failover design (under 15-minute recovery target) for the global launch of ExpressVPN Keys.',
-			'Reverse-engineered how censoring networks fingerprinted and blocked VPN traffic, then shipped protocol-level countermeasures (proxy protocols, packet obfuscation) that kept the service reachable in heavily censored regions.',
-			'Built the Prometheus and Grafana monitoring stack for 3,000+ servers and the global proxy fleet.',
-			'Wrote playbooks and ran technical training so the service desk could resolve more VPN connectivity issues itself, reducing escalations to engineering.',
-			'Led weekly releases across 3,000+ VPN servers with canary deploys, sustaining 99.9% uptime.',
-			'Co-designed the Operations interview loop and conducted 50+ technical interviews on production engineering scenarios.'
+			'I rolled out releases to a small group of servers first and monitored the results with Prometheus and Grafana before continuing across the fleet.',
+			'I investigated how networks recognised VPN traffic and worked on protocol changes to keep connections open.',
+			'For the launch of ExpressVPN Keys, I designed the support process and a plan to switch regions with a recovery target of under 15 minutes.',
+			'I wrote connectivity guides and ran training so the service desk could resolve more cases directly.'
 		]
 	},
 	{
@@ -47,11 +41,11 @@ export const workHistory = [
 		location: 'Hong Kong',
 		period: 'Apr 2019 – Apr 2021',
 		description:
-			'Responsible for corporate network architecture, identity management and remote-work infrastructure across global offices.',
+			'I designed the corporate network and managed identity and remote access across our offices.',
 		highlights: [
-			'Designed the corporate network and led its rollout across global offices, using Palo Alto firewalls and zero-trust controls to limit lateral movement.',
-			'Automated identity management with Okta across 200+ SaaS apps, cutting user provisioning from 3 hours to 15 minutes.',
-			'Rolled out secure remote-work infrastructure for 1,000+ staff during COVID with no downtime.'
+			'I led the network rollout, using Palo Alto firewalls to restrict access between parts of the network.',
+			'I automated account setup for over 200 applications with Okta. Provisioning a new user went from three hours to 15 minutes.',
+			'When the offices moved to remote work during the pandemic, I rolled out access for more than 1,000 people.'
 		]
 	},
 	{
@@ -60,10 +54,10 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Sep 2017 – Apr 2019',
 		description:
-			'Ran IT infrastructure and operations for the Stockholm headquarters (100–200 staff) and offices across Europe, Asia and North America.',
+			'I ran IT operations for the Stockholm headquarters and offices across Europe, Asia and North America.',
 		highlights: [
-			'Led technical due diligence and migrated the company from G Suite to Office 365 during M&A.',
-			'Put technical and data governance controls in place for GDPR readiness across all offices.'
+			'During an acquisition I led the technical review and moved the company from G Suite to Office 365.',
+			'I helped the offices prepare for GDPR by introducing technical controls and rules for handling data.'
 		]
 	},
 	{
@@ -72,7 +66,7 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Sep 2015 – Sep 2017',
 		description:
-			'Promoted internally from Binero (same group). Managed Windows and Linux servers and Cisco and HP networks for MSP clients, improving reliability through monitoring and automation.',
+			'I moved from support at Binero to managing Windows and Linux servers and Cisco and HP networks for clients at ExternIT, part of the same group.',
 		highlights: []
 	},
 	{
@@ -81,49 +75,46 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Oct 2014 – Sep 2015',
 		description:
-			'Provided L1/L2 support for Linux web hosting, DNS and email, including escalations.',
+			'I helped customers troubleshoot Linux web hosting, DNS and email, including cases escalated from first-line support.',
 		highlights: []
 	}
 ];
 
 export const technicalSkills = [
 	{
-		category: 'Cloud & platform',
-		skills:
-			'AWS, GCP, Azure, Cloudflare Workers, VMware vSphere; Kubernetes (K3s, EKS, GKE); Terraform, Ansible, Argo CD/GitOps, Helm.'
+		category: 'Platforms',
+		skills: 'Kubernetes, VMware vSphere, AWS, GCP, Azure, Cloudflare Workers'
 	},
 	{
 		category: 'Security',
-		skills:
-			'Microsoft Sentinel, detection engineering, incident response; zero trust, OIDC/SAML/RBAC, CIS/NIST hardening, PKI, WebRTC / Web Crypto.'
+		skills: 'Incident response, Microsoft Sentinel, identity and access management, PKI'
 	},
 	{
-		category: 'Networking',
-		skills: 'VLANs, routing, firewall policy, DNS, BGP; VPN/proxy architectures, traffic analysis.'
+		category: 'Networks',
+		skills: 'DNS, routing, BGP, firewall policy, VPNs, traffic analysis'
 	},
-	{ category: 'Observability', skills: 'Datadog, OpenTelemetry, Prometheus, Grafana, SLOs.' },
+	{ category: 'Monitoring', skills: 'Prometheus, Grafana, OpenTelemetry, Datadog' },
 	{
-		category: 'Code & automation',
-		skills: 'Python, Go, TypeScript, Bash, GitHub Actions; Azure Arc, cert-manager, 1Password.'
+		category: 'Automation',
+		skills: 'Terraform, Ansible, Argo CD, Helm, GitHub Actions'
 	},
 	{
-		category: 'AI & agents',
-		skills:
-			'Agent workflows, MCP tool integrations, prompt design, human-in-the-loop automation; OpenAI, Anthropic and Gemini APIs.'
+		category: 'Programming',
+		skills: 'Python, Go, TypeScript, Bash, MCP integrations'
 	}
 ];
 
-export const languages = 'Swedish (native), English (fluent)';
+export const languages = 'Swedish (native) and English (fluent)';
 
 export const education = [
 	{
 		institution: 'Högskolan i Skövde',
-		program: 'Computer Game Development, coursework',
+		program: 'Coursework in Computer Game Development',
 		period: '2011 – 2014'
 	},
 	{
 		institution: 'Linköpings Universitet',
-		program: 'Communication, Media & Society, coursework',
+		program: 'Coursework in Communication, Media & Society',
 		period: '2008 – 2011'
 	}
 ];

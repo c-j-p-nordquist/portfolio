@@ -2,11 +2,12 @@
 <html>
 	<head>
 		<meta charset="utf-8" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
-			rel="stylesheet"
-		/>
 		<style>
+			@font-face {
+				font-family: 'Geist Mono';
+				src: url('../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
+				font-weight: 100 900;
+			}
 			* {
 				margin: 0;
 				box-sizing: border-box;
@@ -17,19 +18,23 @@
 				height: 556px;
 			}
 			body {
-				background: #0c1626;
+				background: #071428;
 				background-image:
-					linear-gradient(#16263d 1px, transparent 1px),
-					linear-gradient(90deg, #16263d 1px, transparent 1px);
-				background-size: 28px 28px;
+					radial-gradient(ellipse at 75% 15%, #165cc766, transparent 75%),
+					linear-gradient(#193256 1px, transparent 1px),
+					linear-gradient(90deg, #193256 1px, transparent 1px);
+				background-size:
+					cover,
+					32px 32px,
+					32px 32px;
 				display: grid;
 				place-items: center;
 				font-family: 'Geist Mono', ui-monospace, monospace;
 			}
 			.window {
 				width: 668px;
-				background: #111f33;
-				border: 1px solid #2c4160;
+				background: #091528;
+				border: 1px solid #3b5277;
 				border-radius: 10px;
 				box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
 				overflow: hidden;
@@ -38,25 +43,26 @@
 				display: flex;
 				align-items: center;
 				gap: 7px;
-				padding: 13px 16px;
-				border-bottom: 1px solid #2c4160;
+				padding: 15px 20px;
+				background: #10223d;
+				border-bottom: 1px solid #3b5277;
 			}
 			.bar i {
 				width: 10px;
 				height: 10px;
 				border-radius: 50%;
-				background: #2c4160;
+				background: #587196;
 			}
 			.bar span {
 				margin-left: 10px;
-				font-size: 11px;
-				color: #8fa3bd;
+				font-size: 14px;
+				color: #b2c2d8;
 				letter-spacing: 0.5px;
 			}
 			.bar b {
 				margin-left: auto;
 				font-weight: 400;
-				font-size: 10px;
+				font-size: 12px;
 				color: #6fe3b1;
 				border: 1px solid #2f6f5a;
 				border-radius: 3px;
@@ -64,20 +70,20 @@
 				letter-spacing: 1px;
 			}
 			.log {
-				padding: 22px 24px 26px;
-				font-size: 13px;
-				line-height: 1.75;
-				color: #dce6f2;
+				padding: 20px 28px 22px;
+				font-size: 17px;
+				line-height: 1.7;
+				color: #f1f5ff;
 			}
 			.cmd {
-				color: #8fa3bd;
+				color: #b2c2d8;
 			}
 			.cmd b {
 				font-weight: 500;
-				color: #dce6f2;
+				color: #f1f5ff;
 			}
 			.meta {
-				color: #8fa3bd;
+				color: #b2c2d8;
 				margin-bottom: 14px;
 			}
 			.row {
@@ -86,7 +92,7 @@
 			}
 			.row b {
 				flex: none;
-				width: 44px;
+				width: 52px;
 				font-weight: 500;
 			}
 			.pass b {
@@ -104,32 +110,26 @@
 				border-top: 1px dashed #2c4160;
 				display: flex;
 				justify-content: space-between;
-				color: #8fa3bd;
+				color: #b2c2d8;
 			}
 			.total b {
 				font-weight: 500;
-				color: #dce6f2;
+				color: #f1f5ff;
 			}
 		</style>
 	</head>
 	<body>
 		<div class="window">
-			<div class="bar">
-				<i></i><i></i><i></i><span>akd verify · context "default"</span><b>READ-ONLY</b>
-			</div>
+			<div class="bar"><i></i><i></i><i></i><span>akd verify</span><b>READ-ONLY</b></div>
 			<div class="log">
 				<div class="cmd">$ <b>akd verify --context default</b></div>
 				<div class="meta">Installed: argo-cd</div>
-				<div class="row pass">
-					<b>PASS</b><span>Every running image is pinned in the lock</span>
-				</div>
-				<div class="row pass">
-					<b>PASS</b><span>Namespaces enforce restricted Pod Security</span>
-				</div>
-				<div class="row pass"><b>PASS</b><span>No platform service is exposed</span></div>
-				<div class="row fail"><b>FAIL</b><span>Namespaces deny all traffic by default</span></div>
+				<div class="row pass"><b>PASS</b><span>Running images match the lock</span></div>
+				<div class="row pass"><b>PASS</b><span>Restricted Pod Security is enforced</span></div>
+				<div class="row pass"><b>PASS</b><span>No external platform services</span></div>
+				<div class="row fail"><b>FAIL</b><span>Traffic is denied by default</span></div>
 				<div class="row fail"><b>FAIL</b><span>Argo CD's admin account is disabled</span></div>
-				<div class="row fail"><b>FAIL</b><span>Argo CD's default project allows nothing</span></div>
+				<div class="row fail"><b>FAIL</b><span>Default project grants no permissions</span></div>
 				<div class="total"><b>3 of 6 checks passed</b><span>exit 4</span></div>
 			</div>
 		</div>

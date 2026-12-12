@@ -2,11 +2,12 @@
 <html>
 	<head>
 		<meta charset="utf-8" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap"
-			rel="stylesheet"
-		/>
 		<style>
+			@font-face {
+				font-family: 'Geist Mono';
+				src: url('../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
+				font-weight: 100 900;
+			}
 			* {
 				margin: 0;
 				padding: 0;
@@ -18,28 +19,25 @@
 				height: 556px;
 			}
 			body {
-				background: #eceefb;
-				background-image: radial-gradient(
-					circle at 66% 48%,
-					rgba(67, 56, 202, 0.09) 0%,
-					rgba(236, 238, 251, 0) 62%
-				);
-				font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+				background:
+					radial-gradient(ellipse at 88% 26%, #ebeaff 0%, transparent 58%),
+					linear-gradient(135deg, #d2ccff, #a6acfe 55%, #c9ddff);
+				font-family: system-ui, sans-serif;
 				color: #15173d;
 				position: relative;
 				overflow: hidden;
 			}
 			.laptop {
 				position: absolute;
-				left: 32px;
-				top: 22px;
-				width: 548px;
-				height: 472px;
+				left: 54px;
+				top: 56px;
+				width: 510px;
+				height: 441px;
 				background: #ffffff;
 				border: 1px solid #c3c7ea;
 				border-radius: 14px;
 				overflow: hidden;
-				box-shadow: 0 26px 56px -28px rgba(21, 23, 61, 0.42);
+				box-shadow: 0 26px 56px -28px rgba(24, 27, 105, 0.58);
 			}
 			.laptop .bar {
 				height: 28px;
@@ -85,10 +83,10 @@
 			}
 			.phone {
 				position: absolute;
-				right: 32px;
-				top: 76px;
-				width: 216px;
-				height: 454px;
+				right: 54px;
+				top: 78px;
+				width: 204px;
+				height: 432px;
 				background: #15173d;
 				border-radius: 36px;
 				padding: 8px;
@@ -101,40 +99,6 @@
 				object-fit: cover;
 				object-position: top;
 				border-radius: 28px;
-			}
-			.e2ee {
-				position: absolute;
-				left: 32px;
-				bottom: 16px;
-				display: inline-flex;
-				align-items: center;
-				gap: 9px;
-				padding: 6px 14px;
-				border-radius: 999px;
-				background: #ffffff;
-				border: 1px solid #c3c7ea;
-				box-shadow: 0 10px 24px -16px rgba(21, 23, 61, 0.35);
-				font-family: 'Geist Mono', ui-monospace, monospace;
-				font-size: 12px;
-				font-weight: 500;
-				color: #15173d;
-				letter-spacing: 0.02em;
-			}
-			.e2ee .sep {
-				color: #c3c7ea;
-			}
-			.e2ee .note {
-				color: #474b78;
-				font-weight: 400;
-			}
-			.signal {
-				position: absolute;
-				left: 344px;
-				bottom: 31px;
-				width: 204px;
-				height: 2px;
-				background: repeating-linear-gradient(90deg, #4338ca 0 5px, transparent 5px 10px);
-				opacity: 0.42;
 			}
 		</style>
 	</head>
@@ -156,25 +120,6 @@
 				</div>
 			</div>
 			<img src="../../static/images/projects/beam/send.webp" alt="" />
-		</div>
-
-		<div class="signal" aria-hidden="true"></div>
-
-		<div class="e2ee">
-			<svg width="13" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true">
-				<path
-					d="M3 6V4.2C3 2.43 4.34 1 6 1C7.66 1 9 2.43 9 4.2V6"
-					stroke="#4338ca"
-					stroke-width="1.5"
-					stroke-linecap="round"
-				/>
-				<rect x="1.5" y="6" width="9" height="6.8" rx="1.8" fill="#4338ca" />
-			</svg>
-			<span>AES-256-GCM</span>
-			<span class="sep">·</span>
-			<span>P2P</span>
-			<span class="sep">·</span>
-			<span class="note">Device-only key</span>
 		</div>
 
 		<div class="phone">

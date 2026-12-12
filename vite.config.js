@@ -267,8 +267,8 @@ export default defineConfig({
 						'https://cloudflare-dns.com',
 						'https://dns.google'
 					],
-					'style-src': ['self', 'unsafe-inline', 'https://fonts.googleapis.com'],
-					'font-src': ['self', 'https://fonts.gstatic.com', 'data:'],
+					'style-src': ['self', 'unsafe-inline'],
+					'font-src': ['self', 'data:'],
 					'img-src': ['self', 'data:'],
 					'object-src': ['none'],
 					'base-uri': ['self'],

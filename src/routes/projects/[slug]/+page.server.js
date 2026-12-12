@@ -7,10 +7,8 @@ export function load({ params }) {
 	if (currentIndex === -1) throw error(404, 'Project not found');
 
 	const meta = projects[currentIndex];
-	const allProjects = projects.map(({ slug, title, kind, tags, path }) => ({
-		slug,
+	const allProjects = projects.map(({ title, path }) => ({
 		title,
-		kind: kind ?? tags?.[0] ?? 'Project',
 		path
 	}));
 
@@ -19,10 +17,8 @@ export function load({ params }) {
 		meta,
 		index: currentIndex + 1,
 		total: allProjects.length,
-		allProjects,
-		prevProject: currentIndex > 0 ? allProjects[currentIndex - 1] : null,
-		nextProject: currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null,
-		firstProject: currentIndex > 0 ? allProjects[0] : null,
-		lastProject: currentIndex < allProjects.length - 1 ? allProjects.at(-1) : null
+		prevProject: allProjects.length > 1 ? allProjects.at(currentIndex - 1) : null,
+		nextProject:
+			allProjects.length > 1 ? allProjects[(currentIndex + 1) % allProjects.length] : null
 	};
 }

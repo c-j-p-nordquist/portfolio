@@ -1,272 +1,80 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap"
-			rel="stylesheet"
-		/>
 		<style>
-			* {
-				margin: 0;
-				padding: 0;
-				box-sizing: border-box;
+			@font-face {
+				font-family: Geist;
+				src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+				font-weight: 100 900;
 			}
-
-			html,
 			body {
-				width: 1200px;
-				height: 630px;
-				background: #ffffff;
-				color: #141414;
-				font-family:
-					'Schibsted Grotesk',
-					-apple-system,
-					BlinkMacSystemFont,
-					'Helvetica Neue',
-					sans-serif;
-				-webkit-font-smoothing: antialiased;
+				--paper: #fcfcfb;
+				--blue: #204bf5;
+				margin: 0;
+				font-family: Geist, sans-serif;
+				color: #14171c;
+				background: var(--paper);
+				padding: 56px 66px;
 			}
-
-			.frame {
-				position: relative;
-				width: 1200px;
-				height: 630px;
-				display: grid;
-				grid-template-columns: 1fr 296px;
-				gap: 64px;
-				padding: 68px 76px;
-			}
-
-			.frame::before {
-				content: '';
-				position: absolute;
-				top: 0;
-				left: 0;
-				right: 0;
-				height: 6px;
-				background: #1f3bd6;
-			}
-
-			.copy {
+			header,
+			main,
+			footer {
 				display: flex;
-				flex-direction: column;
-				justify-content: space-between;
-				min-width: 0;
-			}
-
-			.main {
-				padding-top: 22px;
-			}
-
-			.eyebrow {
-				display: inline-flex;
 				align-items: center;
-				gap: 12px;
-				font-family: 'Geist Mono', ui-monospace, monospace;
-				font-size: 14px;
+				justify-content: space-between;
+			}
+			header {
+				border-bottom: 1px solid #dce0e4;
+				padding-bottom: 28px;
+			}
+			header,
+			footer {
+				font-size: 22px;
 				font-weight: 500;
-				letter-spacing: 0.12em;
-				text-transform: uppercase;
-				color: #1f3bd6;
-				margin-bottom: 28px;
+				letter-spacing: -0.02em;
 			}
-
-			.eyebrow i {
-				display: block;
-				width: 9px;
-				height: 9px;
-				background: #1f3bd6;
+			main {
+				height: 400px;
 			}
-
 			h1 {
-				font-size: 76px;
-				font-weight: 700;
-				letter-spacing: -0.03em;
-				color: #141414;
-				line-height: 1.02;
+				font-size: 105px;
+				font-weight: 560;
+				letter-spacing: -0.06em;
+				line-height: 0.98;
+				margin: 0;
 			}
-
-			p {
-				margin-top: 28px;
-				font-size: 28px;
-				font-weight: 400;
-				color: #4a4a4a;
-				max-width: 650px;
-				line-height: 1.4;
-				letter-spacing: -0.01em;
+			span {
+				color: var(--blue);
 			}
-
-			.foot {
-				border-top: 1px solid #d4d4d4;
-				padding-top: 22px;
-				display: flex;
-				align-items: baseline;
-				justify-content: space-between;
-				gap: 24px;
+			canvas {
+				width: 574px;
 			}
-
-			.url {
-				font-family: 'Geist Mono', ui-monospace, monospace;
-				font-size: 20px;
-				font-weight: 500;
-				color: #141414;
-				letter-spacing: -0.01em;
-			}
-
-			.meta {
-				font-family: 'Geist Mono', ui-monospace, monospace;
-				font-size: 14px;
-				color: #4a4a4a;
-				letter-spacing: 0.04em;
-			}
-
-			/* Restrained Swiss right-hand accent echoing the site's alternating Worlds */
-			.worlds {
-				display: grid;
-				grid-template-rows: repeat(8, 1fr);
-				gap: 8px;
-				height: 100%;
-			}
-
-			.strip {
-				position: relative;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				padding: 0 14px 0 18px;
-				border-radius: 4px;
-				overflow: hidden;
-			}
-
-			.strip .bars {
-				display: flex;
-				flex-direction: column;
-				gap: 6px;
-				width: 62%;
-			}
-
-			.strip .bars span {
-				display: block;
-				height: 4px;
-				border-radius: 2px;
-				background: var(--s-ink);
-				opacity: 0.24;
-			}
-
-			.strip .bars span:first-child {
-				width: 82%;
-				opacity: 0.72;
-			}
-
-			.strip .bars span:last-child {
-				width: 52%;
-			}
-
-			.strip .mark {
-				width: 34px;
-				height: 18px;
-				border-radius: 3px;
-				background: var(--s-accent);
-				flex: none;
-			}
-
-			.s-gitops {
-				background: #0c1626;
-				--s-ink: #e6eef7;
-				--s-accent: #6fe3b1;
-			}
-			.s-beam {
-				background: #eceefb;
-				border: 1px solid #c3c7ea;
-				--s-ink: #15173d;
-				--s-accent: #4338ca;
-			}
-			.s-lookslike {
-				background: #1f3bd6;
-				--s-ink: #ffffff;
-				--s-accent: #ffffff;
-			}
-			.s-copilot {
-				background: #e6ebf0;
-				border: 1px solid #bcc7d3;
-				--s-ink: #142030;
-				--s-accent: #b24314;
-			}
-			.s-light {
-				background: #12100e;
-				--s-ink: #f3e7d3;
-				--s-accent: #ffa94d;
-			}
-			.s-ink {
-				background: #f4efe4;
-				border: 1px solid #cfc5b2;
-				--s-ink: #16130f;
-				--s-accent: #b3241b;
-			}
-			.s-solar {
-				background: #080c16;
-				--s-ink: #ecf1f8;
-				--s-accent: #f5b942;
-			}
-			.s-mcp {
-				background: #dfeadb;
-				border: 1px solid #9db39f;
-				--s-ink: #10231a;
-				--s-accent: #a3261c;
+			footer {
+				padding-top: 28px;
+				border-top: 1px solid #dce0e4;
 			}
 		</style>
 	</head>
 	<body>
-		<div class="frame">
-			<div class="copy">
-				<div class="main">
-					<div class="eyebrow"><i></i>Platform &amp; Security Engineer · Sweden</div>
-					<h1>Philip Nordquist</h1>
-					<p>
-						Kubernetes platforms, security operations, and practical tools &amp; AI workflows built
-						on the side.
-					</p>
-				</div>
-				<div class="foot">
-					<div class="url">philipnordquist.com</div>
-					<div class="meta">Projects · Lookslike · About</div>
-				</div>
-			</div>
-			<div class="worlds" aria-hidden="true">
-				<div class="strip s-gitops">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-beam">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-lookslike">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-copilot">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-light">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-ink">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-solar">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-				<div class="strip s-mcp">
-					<div class="bars"><span></span><span></span></div>
-					<div class="mark"></div>
-				</div>
-			</div>
-		</div>
+		<header>
+			<svg width="62" height="36" viewBox="0 0 57 32" fill="currentColor">
+				<path
+					fill-rule="evenodd"
+					d="M0 29V3h12.5a9.5 9.5 0 1 1 0 19H7v7zm7-13h4.8a3.5 3.5 0 1 0 0-7H7zM24 29V3h6.3L41 17.7V3h6.8v26h-6.3L30.8 14.3V29z"
+				/>
+				<path fill="var(--blue)" d="M51 23h6v6h-6z" />
+			</svg>
+			Mantorp, Sweden
+		</header>
+		<main>
+			<h1>Philip<br />Nordquist<span>.</span></h1>
+			<canvas width="600" height="360"></canvas>
+		</main>
+		<footer>Platform and security engineer <span>philipnordquist.com</span></footer>
+		<script type="module">
+			import { drawTerrain } from '../src/lib/terrain.js';
+			drawTerrain(document.querySelector('canvas'), 0);
+		</script>
 	</body>
 </html>

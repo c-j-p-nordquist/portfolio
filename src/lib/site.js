@@ -1,6 +1,7 @@
 export const SITE_URL = 'https://philipnordquist.com';
 export const OG_IMAGE = `${SITE_URL}/images/og-philip.png`;
 
+export const RESUME_URL = '/files/pn_resume_26.pdf';
 export const NAME = 'Philip Nordquist';
 export const EMAIL = 'philip@nordquist.me';
 export const GITHUB_URL = 'https://github.com/c-j-p-nordquist';

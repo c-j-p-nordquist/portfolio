@@ -3,16 +3,10 @@
 	import Nav from '#lib/components/Nav.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import { onNavigate } from '$app/navigation';
-	import { page } from '$app/state';
+	import '@fontsource-variable/geist';
+	import '@fontsource-variable/geist-mono';
 
 	let { children } = $props();
-
-	// A project write-up takes over the whole page, nav and footer included.
-	let world = $derived(
-		page.route.id === '/projects/[slug]' && page.params.slug
-			? `world world-${page.params.slug}`
-			: ''
-	);
 
 	onNavigate((navigation) => {
 		if (
@@ -31,8 +25,8 @@
 </script>
 
 <a class="skip-link" href="#main-content">Skip to content</a>
-<div class="min-h-screen flex flex-col {world}">
-	<Nav isWorld={Boolean(world)} />
+<div class="min-h-screen flex flex-col">
+	<Nav />
 	<main id="main-content" class="flex-grow" tabindex="-1">{@render children()}</main>
 	<Footer />
 </div>

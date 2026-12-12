@@ -1,14 +1,14 @@
 # Philip Nordquist: projects and profile
 
-Source for [philipnordquist.com](https://philipnordquist.com), a personal site whose main content is
-finished side projects, each with a short write-up. A condensed resume lives at `/about`, and a
-hosted lookalike-domain scanner lives at `/lookslike`.
+Source for [philipnordquist.com](https://philipnordquist.com). The homepage presents finished
+side projects as a gallery or compact list (`/?view=list#projects`). The profile and résumé are at
+`/about` and the lookalike domain scanner is at `/lookslike`.
 
 ## The one rule
 
-Only finished projects get published. A project is ready when it can honestly fill the write-up
-template below: what it is, why it exists, a picture, and a way to try it or read the code. If a
-project is too big for that, publish a finished slice of it instead of waiting for the whole thing.
+Only finished projects get published. Explain what you made and why, show a picture, and give
+people a way to try the project or read the code. If a project is too big for that, publish a
+finished slice of it. For private work, explain the constraint and show how it works.
 
 ## Adding a project
 
@@ -19,19 +19,16 @@ Create `src/content/projects/<slug>/+page.md`:
 title: 'Project name'
 order: 1 # optional; curated display order (ties break by date descending)
 date: '2026-09-23' # the day it shipped
-summary: 'One or two sentences. Shown in meta descriptions and as a fallback lead.'
+summary: 'One or two sentences for the article lead and meta description.'
 kind: 'Short label' # optional, shown above the title
-pitch: 'Slightly longer framing shown on the home band.' # optional
-hasDemo: true # optional; surfaces an interactive preview cue on / and #demo jump link
-stats: # optional; up to three callout figures on the write-up header
-  - value: '12'
-    label: 'workflow tools'
+pitch: 'A short description for the gallery and list views.' # optional
+hasDemo: true # optional; adds a link to #demo in both views and the article
 tags:
   - TypeScript
-cover: '/images/projects/<slug>/cover.webp' # optional, 16:11 works best (1600x1112 WebP)
+cover: '/images/projects/<slug>/cover.webp' # optional, 800:556 works best (1600x1112 WebP)
 coverAlt: 'What the cover shows'
-homeCover: '/images/projects/<slug>/reveal.webp' # optional alternate cover for the home band
-homeCoverAlt: 'What the home band cover shows'
+homeCover: '/images/projects/<slug>/reveal.webp' # optional alternate cover for the gallery
+homeCoverAlt: 'What the gallery cover shows'
 liveUrl: 'https://…' # optional
 repoUrl: 'https://github.com/…' # optional
 published: true # anything else keeps it hidden and 404s the page
@@ -51,10 +48,9 @@ Projects without a `cover` get a typographic placeholder card. The home page, `/
 - [mdsvex](https://mdsvex.pngwn.io/) for Markdown project pages, laid out by
   `src/routes/projects/project.svelte`
 - [Shiki](https://shiki.style/) for code blocks
-- Hand-written CSS in `src/app.css`: a restrained gallery frame (`#ffffff` / `#141414` / `#1f3bd6`
-  in light mode, `#141414` / `#f2f2f2` / `#9db0ff` in dark mode, `Schibsted Grotesk`) hosting
-  per-project **Worlds** (`.world-<slug>`), each overriding the frame palette and typography tokens
-  for its home band and full write-up, with Tailwind still available for utilities
+- Shared theme and typography in `src/app.css`, scoped component CSS and Tailwind utilities
+- Self-hosted Geist and Geist Mono via Fontsource
+- A procedural Canvas landscape in `src/lib/terrain.js`, shared with the social image
 
 ## Structure
 
@@ -69,7 +65,7 @@ src/
 │   ├── server/           # Server-only project frontmatter & image-dimension loader
 │   └── site.js           # URL, name, email, social links, company footer details
 └── routes/
-    ├── +page.svelte      # Intro, project index, per-world bands, tools, experience
+    ├── +page.svelte      # Intro, grid/list project gallery, biography
     ├── projects/         # [slug] pages and the mdsvex layout
     ├── about/            # Resume-style profile
     ├── lookslike/        # Lookalike domain scanner: page for browsers, text/JSON for curl
@@ -106,6 +102,7 @@ at `2x` `1600×1112` and encoded via `cwebp`) are regenerated with local headles
 
 ```
 npm run og-image:build
+npm run og-image:build -- og-philip.html covers/beam.html   # selected templates only
 ```
 
 Requires Google Chrome/Chromium and `cwebp` (`brew install webp` on macOS). Add a cover to the
