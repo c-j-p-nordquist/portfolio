@@ -9,9 +9,9 @@
 
 	let { data } = $props();
 	let canonicalUrl = $derived(SITE_URL + page.url.pathname);
-	const pageTitle = `${NAME} — Platform & Security Engineer`;
+	const pageTitle = `${NAME} — Infrastructure & Security Engineer`;
 	const metaDescription =
-		'Philip Nordquist, platform and security engineer at STIM in Sweden. Personal projects, from encrypted file sharing to a folk horror game.';
+		'Philip Nordquist, infrastructure and security engineer at STIM in Sweden. Previously a Staff Engineer at ExpressVPN. My work, side projects and games.';
 
 	const personJsonLd = JSON.stringify({
 		'@context': 'https://schema.org',
@@ -19,7 +19,8 @@
 		name: NAME,
 		url: SITE_URL,
 		email: EMAIL,
-		jobTitle: 'Platform & security engineer',
+		jobTitle: 'DevSecOps Engineer',
+		worksFor: { '@type': 'Organization', name: 'STIM' },
 		address: { '@type': 'PostalAddress', addressLocality: 'Mantorp', addressCountry: 'SE' },
 		sameAs: [GITHUB_URL, LINKEDIN_URL]
 	});
@@ -56,9 +57,12 @@
 			<LocalTime />
 			<h1 id="name">{NAME}<span class="accent" aria-hidden="true">.</span></h1>
 			<p class="lead">
-				I’m a <strong>platform and security engineer</strong> at STIM. I run Kubernetes clusters and investigate
-				incidents. In my spare time I make tools and games.
+				I’m an <strong>infrastructure and security engineer</strong> at STIM. Previously, I was a
+				<a class="inline-link" href="/about#expressvpn-operations">Staff Engineer at ExpressVPN</a>.
+				I like taking an open-ended problem and building a system that’s reliable, secure and easy
+				to run.
 			</p>
+			<p class="lead">Outside work, I build tools and the occasional game.</p>
 			<ContactLinks />
 		</div>
 		<Terrain />
@@ -70,9 +74,9 @@
 		<h2 id="background">About me</h2>
 		<div>
 			<p class="lead">
-				I started in web hosting support, answering questions about DNS and email. At ExpressVPN I
-				worked on keeping the service reachable in countries that block VPNs. These days I’m back in
-				Sweden, looking after the infrastructure behind STIM’s applications.
+				I started out in technical support. Years later, at ExpressVPN, I found myself writing
+				software for the service desk. It meant the team could fix common streaming issues as soon
+				as customers reported them, without waiting for an engineer.
 			</p>
 			<a href="/about" class="text-link">More about my work <Icon name="arrow" /></a>
 		</div>

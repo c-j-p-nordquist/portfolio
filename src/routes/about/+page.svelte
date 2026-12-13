@@ -36,18 +36,25 @@
 
 <div class="site-container">
 	<section class="split bio">
-		<div>
+		<div class="intro">
 			<h1>About me<span class="accent" aria-hidden="true">.</span></h1>
-			<a class="button primary" href={RESUME_URL} target="_blank" rel="noopener noreferrer"
-				>Résumé (PDF) <Icon name="external" size={16} /></a
-			>
+			<p>I’m Philip, an infrastructure and security engineer based in Mantorp, Sweden.</p>
+			<div class="hero-actions">
+				<a class="button primary" href={RESUME_URL} target="_blank" rel="noopener noreferrer"
+					>Résumé (PDF) <Icon name="external" size={16} /></a
+				>
+				<a class="text-link" href="#experience">Experience <Icon name="down" size={16} /></a>
+			</div>
 		</div>
 		<div>
-			<p class="lead">{profile.summary}</p>
-			<p class="lead">
-				I still like the small problems that turn up at home. Getting a link from one device to
-				another became <a class="inline-link" href="/projects/beam">Beam</a>. Chinese handwriting
-				practice on the iPad became <a class="inline-link" href="/projects/ink-magic">Ink Magic</a>.
+			{#each profile.summary as paragraph, index}
+				<p class:lead={index === 0}>{paragraph}</p>
+			{/each}
+			<p>
+				At home, my projects usually start with something I want to do myself. I built
+				<a class="inline-link" href="/projects/beam">Beam</a> to send links between devices and
+				<a class="inline-link" href="/projects/ink-magic">Ink Magic</a> to practise Chinese handwriting
+				on my iPad.
 			</p>
 			<ContactLinks />
 		</div>
@@ -56,10 +63,9 @@
 		<h2>Experience</h2>
 		<div>
 			{#each workHistory as job}
-				<article>
+				<article id={job.id}>
 					<p class="period">{job.period} · {job.location}</p>
-					<h3>{job.company}</h3>
-					<p class="position">{job.position}</p>
+					<h3>{job.company} <span class="position">{job.position}</span></h3>
 					<p>{job.description}</p>
 					{#if job.highlights.length}
 						<details>
@@ -69,7 +75,12 @@
 								></summary
 							>
 							<ul>
-								{#each job.highlights as item}<li>{item}</li>{/each}
+								{#each job.highlights as item}
+									<li>
+										<h4>{item.title}</h4>
+										<p>{item.description}</p>
+									</li>
+								{/each}
 							</ul>
 						</details>
 					{/if}
@@ -121,14 +132,14 @@
 		padding-block: clamp(44px, 6vw, 86px);
 		border: 0;
 	}
-	.bio p {
-		margin-bottom: 20px;
+	.intro {
+		max-width: 34ch;
 	}
 	h1,
 	h2,
 	h3,
 	dt,
-	.position {
+	h4 {
 		color: var(--ink);
 	}
 	h1 {
@@ -139,6 +150,9 @@
 		top: 24px;
 		align-self: start;
 	}
+	article[id] {
+		scroll-margin-top: 24px;
+	}
 	article + article {
 		border-top: 1px solid var(--line);
 		margin-top: 32px;
@@ -147,6 +161,10 @@
 	article p:not(.period),
 	.bio p {
 		max-width: 62ch;
+		text-wrap: pretty;
+	}
+	.bio p {
+		margin-bottom: 20px;
 	}
 	.period {
 		font: 13px/1.6 var(--mono);
@@ -156,8 +174,12 @@
 		font-size: clamp(22px, 2vw, 27px);
 	}
 	.position {
-		margin-bottom: 12px;
+		display: block;
+		margin-block: 8px 12px;
+		font-size: 17px;
 		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: -0.012em;
 	}
 	summary {
 		list-style: none;
@@ -186,13 +208,13 @@
 		text-underline-offset: 4px;
 	}
 	ul {
-		padding-inline-start: 20px;
-		list-style: disc;
-		max-width: 64ch;
+		padding-left: 20px;
+		border-left: 2px solid var(--line);
+		margin-top: 8px;
 		font-size: 16px;
 	}
 	li + li {
-		margin-top: 10px;
+		margin-top: 20px;
 	}
 	dl {
 		display: grid;
@@ -200,6 +222,7 @@
 		gap: 28px 40px;
 		font-size: 16px;
 	}
+	h4,
 	dt {
 		font-weight: 550;
 		margin-bottom: 6px;

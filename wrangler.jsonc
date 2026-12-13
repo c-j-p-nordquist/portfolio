@@ -5,6 +5,8 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "portfolio",
+	// Workers Builds runs `wrangler preview` for pull requests.
+	"previews": {},
 	"compatibility_date": "2026-11-20",
 	// SvelteKit uses AsyncLocalStorage for getRequestEvent()
 	"compatibility_flags": ["nodejs_compat"],
