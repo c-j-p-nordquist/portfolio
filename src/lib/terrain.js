@@ -1,13 +1,22 @@
 // Orthographic projection of a height field. Each row masks the rows behind it,
 // so a ridge can hide the valley on its far side without a WebGL context.
-function elevation(x, z, phase) {
+function peaks(phase) {
+	const offset = Math.sin(phase) * 0.24;
+	return {
+		west: [-0.55, 0.1 - offset],
+		summit: [0.13 + offset, -0.3],
+		east: [0.62, 0.18 + offset]
+	};
+}
+
+function elevation(x, z, phase, hillsides) {
 	const { exp, sin, cos } = Math;
 	const peak = (a, b, w, d) => exp(-(((x - a) / w) ** 2 + ((z - b) / d) ** 2));
-	const offset = sin(phase) * 0.24;
+	const { west, summit, east } = hillsides;
 	const hills =
-		155 * peak(0.13 + offset, -0.3, 0.46, 0.42) +
-		83 * peak(-0.55, 0.1 - offset, 0.34, 0.42) +
-		58 * peak(0.62, 0.18 + offset, 0.29, 0.38) +
+		155 * peak(...summit, 0.46, 0.42) +
+		83 * peak(...west, 0.34, 0.42) +
+		58 * peak(...east, 0.29, 0.38) +
 		50 * peak(0.12, 0.68, 0.47, 0.24);
 	const ridges =
 		1 +
@@ -16,6 +25,19 @@ function elevation(x, z, phase) {
 		0.06 * sin(16 * x - 4 * z + phase) * cos(8 * z) +
 		0.035 * cos(24 * x + 13 * z) * sin(20 * z + phase);
 	return hills * ridges + 4 * (sin(5 * x + phase) * cos(4 * z) + 1);
+}
+
+const project = (x, z) => [300 + 150 * x - 122 * z, 217 + 55 * x + 68 * z];
+
+// Project the relays with the same height field as the wireframe.
+export function terrainNodes(phase) {
+	const hillsides = peaks(phase);
+	return [[-0.86, 0.78], hillsides.west, hillsides.summit, [0.8, -0.08], [0.88, -0.8]].map(
+		([x, z]) => {
+			const [u, v] = project(x, z);
+			return [u, v - elevation(x, z, phase, hillsides)];
+		}
+	);
 }
 
 export function drawTerrain(canvas, phase) {
@@ -50,13 +72,13 @@ export function drawTerrain(canvas, phase) {
 	ctx.setLineDash([2, 4]);
 	ctx.globalAlpha = 0.55;
 	ctx.lineWidth = 0.8;
-	const project = (x, z) => [300 + 150 * x - 122 * z, 217 + 55 * x + 68 * z];
 	for (const side of [-1, 1]) {
 		line(...project(side, -1.12), ...project(side, 1.12));
 		line(...project(-1.12, side), ...project(1.12, side));
 	}
 	ctx.setLineDash([]);
 
+	const hillsides = peaks(phase);
 	const steps = 68;
 	let previous;
 	for (let j = 0; j <= steps; j++) {
@@ -66,7 +88,7 @@ export function drawTerrain(canvas, phase) {
 		for (let i = 0; i <= steps; i++) {
 			const x = (2 * i) / steps - 1;
 			const [u, v] = project(x, z);
-			const point = [u, v - elevation(x, z, phase)];
+			const point = [u, v - elevation(x, z, phase, hillsides)];
 			row.push(point);
 			ctx.lineTo(...point);
 		}
