@@ -24,6 +24,7 @@ export const workHistory = [
 					'I evaluated identity monitoring options and chose one that worked with tools we already used. I built the detection and response workflows. I also write network policies and manage how STIM issues and renews digital certificates.'
 			},
 			{
+				id: 'cluster-provisioning',
 				title: 'Making clusters easier to replace',
 				description:
 					'I evaluated cloud and on-premises options. Keeping our existing infrastructure met our security requirements and made better use of STIM’s investment in hardware. With the Terraform and Ansible pipeline I built, we can replace a node or create a cluster from a configuration file in Git.'
@@ -65,11 +66,13 @@ export const workHistory = [
 					'I worked with engineering and support teams to standardise how we resolved streaming issues. I documented and automated common fixes and built a web app so the service desk could handle routine cases independently.'
 			},
 			{
+				id: 'release-decisions',
 				title: 'Release decisions',
 				description:
 					'I reviewed each change with the teams involved to understand how it might affect connected customers. I used Grafana to monitor canary deployments and decide whether to continue, pause or roll back.'
 			},
 			{
+				id: 'vpn-connectivity',
 				title: 'Connectivity',
 				description:
 					'I worked alongside protocol engineers to investigate service disruptions, test fixes and evaluate how they performed in production.'
