@@ -8,6 +8,13 @@
 	import { SITE_URL, OG_IMAGE, NAME, EMAIL, GITHUB_URL, LINKEDIN_URL } from '#lib/site.js';
 
 	let { data } = $props();
+	let selected = $state.raw(null);
+	let copy;
+	$effect(() => {
+		if (selected && copy.getBoundingClientRect().top < 0) {
+			copy.scrollIntoView({ block: 'nearest' });
+		}
+	});
 	let canonicalUrl = $derived(SITE_URL + page.url.pathname);
 	const pageTitle = `${NAME} — Infrastructure & Security Engineer`;
 	const metaDescription =
@@ -56,16 +63,31 @@
 		<div>
 			<LocalTime />
 			<h1 id="name">{NAME}<span class="accent" aria-hidden="true">.</span></h1>
-			<p class="lead">
-				I’m an <strong>infrastructure and security engineer</strong> at STIM. Previously, I was a
-				<a class="inline-link" href="/about#expressvpn-operations">Staff Engineer at ExpressVPN</a>.
-				I like taking an open-ended problem and building a system that’s reliable, secure and easy
-				to run.
-			</p>
-			<p class="lead">Outside work, I build tools and the occasional game.</p>
+			<div class="copy" id="expertise-copy" bind:this={copy}>
+				<div class:hidden-copy={selected !== null}>
+					<p class="lead">
+						I’m an <strong>infrastructure and security engineer</strong> at STIM. Previously, I was
+						a
+						<a class="inline-link" href="/about#expressvpn-operations"
+							>Staff Engineer at ExpressVPN</a
+						>. I like taking an open-ended problem and building a system that’s reliable, secure and
+						easy to run.
+					</p>
+					<p class="lead">Outside work, I build tools and the occasional game.</p>
+				</div>
+				<div class="detail" aria-live="polite" aria-atomic="true">
+					{#if selected}
+						<h2>{selected.title}</h2>
+						<p class="lead">{selected.description}</p>
+						<ul aria-label="Skills">
+							{#each selected.skills as skill}<li>{skill}</li>{/each}
+						</ul>
+					{/if}
+				</div>
+			</div>
 			<ContactLinks />
 		</div>
-		<Expertise />
+		<Expertise bind:selected />
 	</section>
 
 	<ProjectGallery projects={data.projects} />
@@ -99,6 +121,49 @@
 	.lead {
 		max-width: 26.5em;
 		margin-bottom: 19px;
+	}
+	.copy {
+		display: grid;
+		scroll-margin-block: 16px;
+	}
+	.copy > div {
+		grid-area: 1 / 1;
+	}
+	.detail:empty {
+		pointer-events: none;
+	}
+	.detail .lead {
+		font-size: 1rem;
+		line-height: 1.5;
+		margin-bottom: 12px;
+	}
+	.hidden-copy {
+		visibility: hidden;
+	}
+	.copy h2 {
+		font-size: clamp(21px, 1.8vw, 26px);
+		margin-bottom: 9px;
+		color: var(--blue);
+	}
+	.copy ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 12px;
+		margin-bottom: 16px;
+		font: 12px/1.5 var(--mono);
+		color: var(--muted);
+	}
+	.copy li {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.copy li::before {
+		content: '';
+		width: 4px;
+		height: 4px;
+		background: var(--blue);
+		border-radius: 50%;
 	}
 	strong {
 		font-weight: 550;

@@ -1,63 +1,36 @@
 <script>
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import Icon from './Icon.svelte';
 	import { spheres, radius, drawVenn, wireframe } from '#lib/venn.js';
+	import { regions } from '#lib/data/expertise.js';
 
-	const regions = [
-		{ areas: [0], title: 'Provisioning Kubernetes clusters', href: '/about#cluster-provisioning' },
-		{ areas: [1], title: 'Checking lookalike domains', href: '/lookslike' },
-		{ areas: [2], title: 'Investigating VPN connectivity issues', href: '/about#vpn-connectivity' },
-		{
-			areas: [0, 1],
-			x: 227,
-			y: 230,
-			title: 'Verifying a GitOps installation',
-			href: '/projects/gitops-bootstrap'
-		},
-		{
-			areas: [0, 2],
-			x: 373,
-			y: 230,
-			title: 'Releasing software across 150+ data centres',
-			href: '/about#release-decisions'
-		},
-		{
-			areas: [1, 2],
-			x: 300,
-			y: 354,
-			title: 'Sharing files with end-to-end encryption',
-			href: '/projects/beam'
-		},
-		{
-			areas: [0, 1, 2],
-			x: 300,
-			y: 269,
-			title: 'Redesigning the ExpressVPN office networks',
-			href: '/about#expressvpn-infrastructure'
-		}
-	];
+	let { selected = $bindable(null) } = $props();
+
 	function clip(i) {
 		return `ellipse(${radius / 6}% ${radius / 4.7}% at ${spheres[i].x / 6}% ${spheres[i].y / 4.7}%)`;
 	}
 	let canvas;
-	let example;
-	let selected = $state.raw(null);
+	let lastButton;
 	let preview = $state.raw(null);
-	let current = $derived(selected ?? preview);
+	let current = $derived(preview ?? selected);
 	let grid;
 	let turn = -0.42;
 	let firstDraw = true;
 	function redraw() {
 		drawVenn(canvas, grid, current?.areas, turn);
 	}
-	async function select(region, event) {
+	function select(region, button) {
+		lastButton = button;
 		selected = selected === region ? null : region;
 		preview = null;
-		if (event.detail === 0 && selected) {
-			await tick();
-			example?.focus();
-		}
 	}
+
+	function reset() {
+		selected = null;
+		lastButton?.focus({ preventScroll: true });
+		preview = null;
+	}
+
 	$effect(() => {
 		const target = current ? (regions.indexOf(current) + 1) * 0.12 : 0;
 		const duration = firstDraw ? 2800 : 550;
@@ -89,7 +62,7 @@
 </script>
 
 <div class="expertise js-only">
-	<div class="diagram" role="group" aria-label="Explore my work by discipline">
+	<div class="diagram" role="group" aria-label="Areas of expertise">
 		<canvas bind:this={canvas} width="600" height="470" aria-hidden="true"></canvas>
 		<svg viewBox="0 0 600 470" aria-hidden="true">
 			<path d="M300 24V40 M70 184H104L143 208 M530 184H496L457 208" />
@@ -110,18 +83,18 @@
 						style:clip-path={clip(a)}
 						aria-label={label}
 						aria-pressed={selected === region}
+						aria-controls="expertise-copy"
 						onpointerenter={(e) => {
 							if (e.pointerType === 'mouse') preview = region;
 						}}
 						onpointerleave={() => (preview = null)}
 						onfocus={(e) => {
 							if (e.currentTarget.matches(':focus-visible')) {
-								selected = null;
 								preview = region;
 							}
 						}}
 						onblur={() => (preview = null)}
-						onclick={(event) => select(region, event)}
+						onclick={(event) => select(region, event.currentTarget)}
 					>
 					</button>
 				</div>
@@ -146,15 +119,13 @@
 			{/if}
 		{/each}
 	</div>
-	<div class="example" aria-live="polite">
+	<div class="caption">
 		{#if selected}
-			<a bind:this={example} href={selected.href}
-				>{selected.title} <Icon name="arrow" size={16} /></a
+			<button class="reset" type="button" onclick={reset}
+				><Icon name="back" size={16} />Back to introduction</button
 			>
-		{:else if preview}
-			<span class="preview">{preview.title}</span>
 		{:else}
-			<span>Select a region to explore my work</span>
+			<span>{preview?.title ?? 'Select a region to explore my expertise'}</span>
 		{/if}
 	</div>
 </div>
@@ -254,7 +225,7 @@
 		right: 12%;
 		transform: translateX(50%);
 	}
-	.example {
+	.caption {
 		display: grid;
 		place-items: center;
 		min-height: 44px;
@@ -262,20 +233,14 @@
 		color: var(--muted);
 		font: 12px var(--mono);
 	}
-	.preview {
-		font: 500 14px var(--body-font);
-		color: var(--ink);
-	}
-	a {
-		display: flex;
+	.reset {
+		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		color: var(--blue);
+		gap: 8px;
 		min-height: 44px;
-		font: 500 14px var(--body-font);
+		color: var(--blue);
 	}
-	a:hover {
+	.reset:hover {
 		text-decoration: underline;
 	}
 	@media (max-width: 740px) {
