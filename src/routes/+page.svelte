@@ -76,7 +76,7 @@
 			<p class="lead">
 				I started out in technical support. Years later, at ExpressVPN, I found myself writing
 				software for the service desk. It meant the team could fix common streaming issues as soon
-				as customers reported them, without waiting for an engineer.
+				as customers reported them.
 			</p>
 			<a href="/about" class="text-link">More about my work <Icon name="arrow" /></a>
 		</div>

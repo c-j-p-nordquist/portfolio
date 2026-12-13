@@ -16,22 +16,22 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Nov 2023 – Present',
 		description:
-			'I help set STIM’s security priorities with our CIO, advise engineering teams on application security and investigate incidents. When I joined, I saw how much manual work went into running Kubernetes. I automated cluster provisioning, cutting setup time from several days to about 15 minutes on our existing hardware.',
+			'I help shape security priorities at STIM, advise teams on application security and investigate incidents. I also took the initiative to simplify how we run Kubernetes. I automated cluster provisioning, cutting setup time from several days to about 15 minutes on our existing hardware.',
 		highlights: [
 			{
 				title: 'Security engineering',
 				description:
-					'I chose Microsoft Sentinel for identity monitoring because it integrated with tools we already paid for. I built the detection and response workflows. I also write network policies and manage how STIM issues and renews digital certificates.'
+					'I evaluated identity monitoring options and chose one that worked with tools we already used. I built the detection and response workflows. I also write network policies and manage how STIM issues and renews digital certificates.'
 			},
 			{
 				title: 'Making clusters easier to replace',
 				description:
-					'After testing several alternatives, I kept K3s on VMware. It worked with our security tools and STIM had already paid for several years of capacity. With the Terraform and Ansible pipeline I built, we can replace a node or create a cluster from a configuration file in Git.'
+					'I evaluated cloud and on-premises options. Keeping our existing infrastructure met our security requirements and made better use of STIM’s investment in hardware. With the Terraform and Ansible pipeline I built, we can replace a node or create a cluster from a configuration file in Git.'
 			},
 			{
 				title: 'Shared credentials and application secrets',
 				description:
-					'I introduced 1Password as the standard for sharing credentials across IT. It also gives us a source for application secrets that’s independent of any one Kubernetes cluster.'
+					'I standardised credential sharing across IT and introduced external secrets management so teams could replace Kubernetes clusters without losing application secrets.'
 			},
 			{
 				title: 'GitOps and application delivery',
@@ -47,7 +47,7 @@ export const workHistory = [
 		location: 'Hong Kong and remote',
 		period: 'Apr 2021 – Jul 2023',
 		description:
-			'The corporate network redesign led to my promotion to Staff and a move into product operations. From the first design discussions through launch, I was responsible for the operational readiness of ExpressVPN Keys, our password manager. A colleague and I took turns leading weekly releases to 3,000+ VPN servers in more than 150 data centres.',
+			'From the first design discussions through launch, I was responsible for the operational readiness of ExpressVPN Keys, our password manager. I also shared responsibility for leading weekly releases to 3,000+ VPN servers in more than 150 data centres.',
 		highlights: [
 			{
 				title: 'Running Keys in production',
@@ -62,7 +62,7 @@ export const workHistory = [
 			{
 				title: 'Giving the service desk more autonomy',
 				description:
-					'I worked with the engineer handling most streaming issues to document and automate the common fixes. I built a web app that let the service desk handle routine cases directly, leaving engineers free to work on new services and more complex problems.'
+					'I worked with engineering and support teams to standardise how we resolved streaming issues. I documented and automated common fixes and built a web app so the service desk could handle routine cases independently.'
 			},
 			{
 				title: 'Release decisions',
@@ -88,12 +88,12 @@ export const workHistory = [
 		location: 'Hong Kong',
 		period: 'Apr 2019 – Apr 2021',
 		description:
-			'I was asked to fix recurring network outages in Hong Kong and at a 24/7 support centre in the Philippines. I defined the requirements, redesigned both networks and led the rollout. Neither site reported network downtime for the rest of my time at ExpressVPN.',
+			'I led a project to improve network reliability for our Hong Kong offices and a 24/7 support centre in the Philippines. I defined the requirements, redesigned both networks and led the rollout. Neither site reported network downtime for the rest of my time at ExpressVPN.',
 		highlights: [
 			{
 				title: 'Choosing the equipment',
 				description:
-					'I measured demand at both sites and tested firewalls from three vendors. The security controls and support for automation convinced me the higher price of Palo Alto’s equipment was worth it. I negotiated with the vendor and worked with our CTO to secure funding.'
+					'I measured demand at both sites and tested equipment from three vendors. I recommended a higher-priced option because it met our security and automation needs, then negotiated pricing and helped secure funding.'
 			},
 			{
 				title: 'Rollout and handover',
@@ -114,7 +114,7 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Sep 2017 – Apr 2019',
 		description:
-			'I ran IT operations across Europe, Asia and North America. I worked with executives to prioritise infrastructure upgrades, managed budgets and suppliers, and provided technical direction to our in-house support engineers and an outsourced team in Poland.',
+			'I ran IT operations across Europe, Asia and North America. I worked with executives to prioritise infrastructure upgrades, managed budgets and suppliers, and provided technical direction to support teams across the organisation.',
 		highlights: [
 			{
 				title: 'Acquisition and migration',
