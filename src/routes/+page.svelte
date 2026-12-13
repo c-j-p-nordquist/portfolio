@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import ContactLinks from '#lib/components/ContactLinks.svelte';
 	import LocalTime from '#lib/components/LocalTime.svelte';
-	import Terrain from '#lib/components/Terrain.svelte';
+	import Expertise from '#lib/components/Expertise.svelte';
 	import ProjectGallery from '#lib/components/ProjectGallery.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { SITE_URL, OG_IMAGE, NAME, EMAIL, GITHUB_URL, LINKEDIN_URL } from '#lib/site.js';
@@ -65,7 +65,7 @@
 			<p class="lead">Outside work, I build tools and the occasional game.</p>
 			<ContactLinks />
 		</div>
-		<Terrain />
+		<Expertise />
 	</section>
 
 	<ProjectGallery projects={data.projects} />

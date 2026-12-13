@@ -48,7 +48,7 @@
 				color: var(--blue);
 			}
 			canvas {
-				width: 574px;
+				width: 485px;
 			}
 			footer {
 				padding-top: 28px;
@@ -69,12 +69,12 @@
 		</header>
 		<main>
 			<h1>Philip<br />Nordquist<span>.</span></h1>
-			<canvas width="600" height="360"></canvas>
+			<canvas width="600" height="470"></canvas>
 		</main>
 		<footer>Infrastructure and security engineer <span>philipnordquist.com</span></footer>
 		<script type="module">
-			import { drawTerrain } from '../src/lib/terrain.js';
-			drawTerrain(document.querySelector('canvas'), 0);
+			import { drawVenn, wireframe } from '../src/lib/venn.js';
+			drawVenn(document.querySelector('canvas'), wireframe());
 		</script>
 	</body>
 </html>

@@ -112,7 +112,7 @@ for (const { source, output, size, scale = 1, webpQuality = 88 } of images) {
 			[
 				'--headless=new',
 				'--disable-gpu',
-				// The offline social template imports the same terrain module as the home page.
+				// The offline social template imports the same wireframe module as the home page.
 				...(source === 'og-philip.html' ? ['--allow-file-access-from-files'] : []),
 				`--window-size=${size}`,
 				`--force-device-scale-factor=${scale}`,

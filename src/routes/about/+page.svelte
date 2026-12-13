@@ -68,7 +68,9 @@
 					<h3>{job.company} <span class="position">{job.position}</span></h3>
 					<p>{job.description}</p>
 					{#if job.highlights.length}
-						<details>
+						<details
+							open={job.highlights.some((item) => item.id && page.url.hash === '#' + item.id)}
+						>
 							<summary
 								>More about this role<span class="sr-only">
 									as {job.position} at {job.company}</span
@@ -76,7 +78,7 @@
 							>
 							<ul>
 								{#each job.highlights as item}
-									<li>
+									<li id={item.id}>
 										<h4>{item.title}</h4>
 										<p>{item.description}</p>
 									</li>
@@ -150,7 +152,8 @@
 		top: 24px;
 		align-self: start;
 	}
-	article[id] {
+	article[id],
+	li[id] {
 		scroll-margin-top: 24px;
 	}
 	article + article {

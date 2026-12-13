@@ -50,7 +50,7 @@ Projects without a `cover` get a typographic placeholder card. The home page, `/
 - [Shiki](https://shiki.style/) for code blocks
 - Shared theme and typography in `src/app.css`, scoped component CSS and Tailwind utilities
 - Self-hosted Geist and Geist Mono via Fontsource
-- A procedural Canvas landscape in `src/lib/terrain.js`, shared with the social image
+- An interactive three-sphere Venn diagram in `src/lib/venn.js`, shared with the social image
 
 ## Structure
 
