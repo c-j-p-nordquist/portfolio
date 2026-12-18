@@ -12,7 +12,7 @@ tags:
   - Game
 cover: '/images/projects/where-the-light-holds/cover.webp'
 coverAlt: 'An ochre meadow seen from above, ringed by birches and autumn trees, with rows of Palisades forming a winding maze, upgraded towers along the lanes and foes caught in attack effects at the gate'
-liveUrl: 'https://where-the-light-holds.philip-bd6.workers.dev'
+liveUrl: 'https://ashandbriar.cjptech.se'
 published: true
 ---
 
