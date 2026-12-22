@@ -11,6 +11,7 @@ tags:
   - MCP
   - Slack
   - Interactive Brokers
+tone: '#e5ebf0'
 cover: '/images/projects/trading-copilot/cover.webp'
 coverAlt: 'A phone showing a short message about a position rejecting resistance, with buttons to ask for a second opinion or review a staged order'
 published: true

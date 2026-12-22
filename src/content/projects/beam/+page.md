@@ -11,6 +11,7 @@ tags:
   - WebRTC
   - Web Crypto
   - Cloudflare Workers
+tone: '#c8c7fe'
 cover: '/images/projects/beam/cover.webp'
 coverAlt: 'Beam on a laptop and an iPhone: the laptop lists a note and a link it sent, and the phone shows them arriving, with a 48 MB file waiting to be accepted'
 liveUrl: 'https://beam.cjptech.se'

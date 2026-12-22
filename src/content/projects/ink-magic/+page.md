@@ -10,6 +10,7 @@ tags:
   - TypeScript
   - iPad
   - Offline
+tone: '#160f2a'
 cover: '/images/projects/ink-magic/cover.webp'
 coverAlt: 'Tracing the character 山 (mountain) on a practice grid in Ink Magic'
 homeCover: '/images/projects/ink-magic/reveal.webp'

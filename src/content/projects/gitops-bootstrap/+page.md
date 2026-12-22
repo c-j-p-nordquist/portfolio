@@ -10,6 +10,7 @@ tags:
   - Kubernetes
   - Argo CD
   - Supply chain
+tone: '#071530'
 cover: '/images/projects/gitops-bootstrap/cover.webp'
 coverAlt: 'A terminal showing the audit of a freshly installed cluster: three checks pass and three fail'
 repoUrl: 'https://github.com/c-j-p-nordquist/argocd-kargo-deploy'

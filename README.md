@@ -25,6 +25,7 @@ pitch: 'A short description for the gallery and list views.' # optional
 hasDemo: true # optional; adds a link to #demo in both views and the article
 tags:
   - TypeScript
+tone: '#071530' # optional; the colour at the edge of the cover, fills the panel behind it
 cover: '/images/projects/<slug>/cover.webp' # optional, 800:556 works best (1600x1112 WebP)
 coverAlt: 'What the cover shows'
 homeCover: '/images/projects/<slug>/reveal.webp' # optional alternate cover for the gallery
@@ -39,7 +40,9 @@ Aim for 150 to 400 words and one or two images.
 ```
 
 Put images in `static/images/projects/<slug>/` (prefer `.webp` for covers and inline screenshots).
-Projects without a `cover` get a typographic placeholder card. The home page, `/projects/<slug>` and
+Projects without a `cover` get a typographic placeholder card. Every fifth card in the gallery is a
+wide panel painted in the project's `tone`, which also colours the top of its article. Use a six-digit
+hex value; the text colour is picked to suit it. The home page, `/projects/<slug>` and
 `sitemap.xml` pick the file up with no other changes.
 
 ## Stack
@@ -50,7 +53,9 @@ Projects without a `cover` get a typographic placeholder card. The home page, `/
 - [Shiki](https://shiki.style/) for code blocks
 - Shared theme and typography in `src/app.css`, scoped component CSS and Tailwind utilities
 - Self-hosted Geist and Geist Mono via Fontsource
-- An interactive three-sphere Venn diagram in `src/lib/venn.js`, shared with the social image
+- Lit wireframe globes drawn on canvas in `src/lib/venn.js`: the interactive Venn diagram, the home
+  page's closing band and the social image. They move with the pointer and scroll, draw nothing when
+  idle and stay still under `prefers-reduced-motion`
 
 ## Structure
 
@@ -59,7 +64,7 @@ _headers                  # Root Cloudflare static asset security & caching head
 src/
 ├── content/projects/     # One directory per finished project (+page.md)
 ├── lib/
-│   ├── components/       # Nav, Footer, and per-project interactive demos
+│   ├── components/       # Nav, Footer, globes, career bar and per-project interactive demos
 │   ├── lookalike/        # Variant generation and DNS lookups shared by page and endpoint
 │   ├── data/             # workHistory.js: profile, roles, skills, education for /about
 │   ├── server/           # Server-only project frontmatter & image-dimension loader
