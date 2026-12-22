@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import Icon from './Icon.svelte';
-	import { spheres, radius, drawVenn, wireframe } from '#lib/venn.js';
+	import { spheres, radius, drawVenn, follow, wireframe } from '#lib/venn.js';
 	import { regions } from '#lib/data/expertise.js';
 
 	let { selected = $bindable(null) } = $props();
@@ -13,11 +13,13 @@
 	let lastButton;
 	let preview = $state.raw(null);
 	let current = $derived(preview ?? selected);
-	let grid;
-	let turn = -0.42;
-	let firstDraw = true;
-	function redraw() {
-		drawVenn(canvas, grid, current?.areas, turn);
+	let globes;
+	// Where the visitor is pointing and how far they have scrolled, in radians.
+	let pointer = { turn: 0, pitch: 0 };
+	let scrolled = 0;
+	function aim() {
+		const region = current ? (regions.indexOf(current) + 1) * 0.12 : 0;
+		globes?.aim({ turn: region + pointer.turn + scrolled, pitch: pointer.pitch });
 	}
 	function select(region, button) {
 		lastButton = button;
@@ -31,30 +33,44 @@
 		preview = null;
 	}
 
+	// The dimmed spheres need a redraw even when the target angle hasn't changed.
 	$effect(() => {
-		const target = current ? (regions.indexOf(current) + 1) * 0.12 : 0;
-		const duration = firstDraw ? 2800 : 550;
-		firstDraw = false;
-		let frame;
-		const start = performance.now();
-		const from = turn;
-		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		function animate(now) {
-			const t = reduced ? 1 : Math.min(1, (now - start) / duration);
-			turn = from + (target - from) * t * (2 - t);
-			redraw();
-			if (t < 1 && from !== target) frame = requestAnimationFrame(animate);
-		}
-		frame = requestAnimationFrame(animate);
-		return () => cancelAnimationFrame(frame);
+		current;
+		aim();
 	});
 	onMount(() => {
-		grid = wireframe();
-		const resize = new ResizeObserver(redraw);
+		const grid = wireframe();
+		globes = follow(({ turn, pitch }) => drawVenn(canvas, grid, current?.areas, turn, pitch), {
+			ease: 0.045
+		});
+		if (!globes.reduced) globes.now.turn = -1.1;
+		aim();
+
+		const point = (event) => {
+			if (event.pointerType !== 'mouse' || scrollY > innerHeight) return;
+			pointer = {
+				turn: (event.clientX / innerWidth - 0.5) * 0.7,
+				pitch: (0.5 - event.clientY / innerHeight) * 0.35
+			};
+			aim();
+		};
+		const scroll = () => {
+			if (scrollY > innerHeight) return;
+			scrolled = scrollY * 0.0016;
+			aim();
+		};
+		if (!globes.reduced) {
+			addEventListener('pointermove', point, { passive: true });
+			addEventListener('scroll', scroll, { passive: true });
+		}
+		const resize = new ResizeObserver(globes.redraw);
 		resize.observe(canvas);
-		const theme = new MutationObserver(redraw);
+		const theme = new MutationObserver(globes.redraw);
 		theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 		return () => {
+			globes.stop();
+			removeEventListener('pointermove', point);
+			removeEventListener('scroll', scroll);
 			resize.disconnect();
 			theme.disconnect();
 		};
@@ -133,8 +149,8 @@
 <style>
 	.expertise {
 		min-width: 0;
-		width: min(100%, 510px);
-		justify-self: center;
+		width: min(100%, 640px);
+		justify-self: end;
 	}
 	.diagram {
 		position: relative;

@@ -1,5 +1,6 @@
 <script>
 	import Icon from '#lib/components/Icon.svelte';
+	import { toneClass } from '#lib/tone.js';
 	import { page } from '$app/state';
 	import { SITE_URL, OG_IMAGE, NAME } from '#lib/site.js';
 
@@ -9,6 +10,7 @@
 		summary,
 		tags = [],
 		kind,
+		tone,
 		cover,
 		coverAlt,
 		coverWidth = 1600,
@@ -75,87 +77,93 @@
 	<meta name="twitter:image" content={ogImage} />
 </svelte:head>
 
-<div class="site-container">
-	<nav class="project-nav" aria-label="Project navigation">
-		<a href="/#projects"><Icon name="back" size={16} />All projects</a>
-		{#if prevProject && nextProject}
-			<span class="eyebrow">{index} / {total}</span>
-			<a
-				href={prevProject.path}
-				aria-label="Previous project, {prevProject.title}"
-				title={prevProject.title}><Icon name="back" /></a
-			>
-			<a
-				href={nextProject.path}
-				aria-label="Next project, {nextProject.title}"
-				title={nextProject.title}><Icon name="arrow" /></a
-			>
-		{/if}
-	</nav>
-
-	<article>
-		<header class:illustrated={cover}>
-			<div>
-				<p class="eyebrow">
-					{kind ?? tags[0] ?? 'Project'} <span aria-hidden="true">/</span>
-					<time datetime={date}>{formatMonth(date)}</time>
-				</p>
-				<h1>{title}</h1>
-				<p class="lead">{summary}</p>
-				{#if liveUrl || hasDemo || repoUrl}
-					<div class="hero-actions">
-						{#if liveUrl}
-							<a class="button primary" href={liveUrl} target="_blank" rel="noopener noreferrer"
-								>{liveLabel} <Icon name="external" size={16} /></a
-							>
-						{/if}
-						{#if hasDemo}
-							<a class={liveUrl ? 'text-link' : 'button primary'} href="#demo"
-								>Try the demo <Icon name="down" size={16} /></a
-							>
-						{/if}
-						{#if repoUrl}
-							<a
-								class={liveUrl || hasDemo ? 'text-link' : 'button primary'}
-								href={repoUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<Icon name="github" size={17} />Source on GitHub
-							</a>
-						{/if}
-					</div>
-				{/if}
-				{#if tags.length}
-					<p class="stack">{tags.join('  ·  ')}</p>
-				{/if}
-			</div>
-			{#if cover}
-				<a class="cover" href={cover} aria-label="Enlarge {title} image" onclick={enlarge}>
-					<img
-						src={cover}
-						alt={coverAlt ?? ''}
-						width={coverWidth}
-						height={coverHeight}
-						fetchpriority="high"
-						style:view-transition-name={`project-cover-${slug}`}
-					/>
-					<span class="js-only"><Icon name="zoom" size={18} /></span>
-				</a>
-				<dialog bind:this={viewer} aria-label="{title} image" closedby="any">
-					<button type="button" aria-label="Close image" onclick={() => viewer.close()}
-						><Icon name="close" /></button
+<article>
+	<div class={['opening', toneClass(tone)]} style:--tone={tone}>
+		<div class="site-container">
+			<nav class="project-nav" aria-label="Project navigation">
+				<a href="/#projects"><Icon name="back" size={16} />All projects</a>
+				{#if prevProject && nextProject}
+					<span class="eyebrow">{index} / {total}</span>
+					<a
+						href={prevProject.path}
+						aria-label="Previous project, {prevProject.title}"
+						title={prevProject.title}><Icon name="back" /></a
 					>
-					<img src={cover} alt={coverAlt ?? ''} width={coverWidth} height={coverHeight} />
-				</dialog>
-			{/if}
-		</header>
+					<a
+						href={nextProject.path}
+						aria-label="Next project, {nextProject.title}"
+						title={nextProject.title}><Icon name="arrow" /></a
+					>
+				{/if}
+			</nav>
 
+			<header class:illustrated={cover}>
+				<div>
+					<p class="eyebrow">
+						{kind ?? tags[0] ?? 'Project'} <span aria-hidden="true">/</span>
+						<time datetime={date}>{formatMonth(date)}</time>
+					</p>
+					<h1>{title}</h1>
+					<p class="lead">{summary}</p>
+					{#if liveUrl || hasDemo || repoUrl}
+						<div class="hero-actions">
+							{#if liveUrl}
+								<a class="button primary" href={liveUrl} target="_blank" rel="noopener noreferrer"
+									>{liveLabel} <Icon name="external" size={16} /></a
+								>
+							{/if}
+							{#if hasDemo}
+								<a class={liveUrl ? 'text-link' : 'button primary'} href="#demo"
+									>Try the demo <Icon name="down" size={16} /></a
+								>
+							{/if}
+							{#if repoUrl}
+								<a
+									class={liveUrl || hasDemo ? 'text-link' : 'button primary'}
+									href={repoUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<Icon name="github" size={17} />Source on GitHub
+								</a>
+							{/if}
+						</div>
+					{/if}
+					{#if tags.length}
+						<p class="stack">{tags.join('  ·  ')}</p>
+					{/if}
+				</div>
+				{#if cover}
+					<a class="cover" href={cover} aria-label="Enlarge {title} image" onclick={enlarge}>
+						<img
+							src={cover}
+							alt={coverAlt ?? ''}
+							width={coverWidth}
+							height={coverHeight}
+							fetchpriority="high"
+							style:view-transition-name={`project-cover-${slug}`}
+						/>
+						<span class="js-only"><Icon name="zoom" size={18} /></span>
+					</a>
+					<dialog bind:this={viewer} aria-label="{title} image" closedby="any">
+						<button type="button" aria-label="Close image" onclick={() => viewer.close()}
+							><Icon name="close" /></button
+						>
+						<img src={cover} alt={coverAlt ?? ''} width={coverWidth} height={coverHeight} />
+					</dialog>
+				{/if}
+			</header>
+		</div>
+	</div>
+
+	<div class="site-container">
 		<div class="story">
 			{@render children()}
 		</div>
-	</article>
+	</div>
+</article>
 
+<div class="site-container">
 	{#if prevProject && nextProject}
 		<nav class="pager" aria-label="More projects">
 			<a href={prevProject.path}>
@@ -171,6 +179,13 @@
 </div>
 
 <style>
+	.opening:not(.toned) {
+		border-bottom: 1px solid var(--line);
+	}
+	/* The edge of the band replaces the rule under the site navigation. */
+	:global(header:has(+ main .opening.toned) > nav) {
+		border-bottom-color: transparent;
+	}
 	.project-nav,
 	.project-nav a,
 	.pager,
@@ -196,8 +211,7 @@
 		margin-right: 12px;
 	}
 	header {
-		padding-block: 18px clamp(36px, 5vw, 68px);
-		border-bottom: 1px solid var(--line);
+		padding-block: 18px clamp(40px, 5.5vw, 84px);
 	}
 	.illustrated {
 		display: grid;

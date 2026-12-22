@@ -10,6 +10,7 @@ tags:
   - Python
   - MCP
   - AI agents
+tone: '#dfebdb'
 cover: '/images/projects/brokerage-mcp/cover.webp'
 coverAlt: 'Order execution flow schematic: an AI agent calls the 12-tool MCP boundary for a dry-run preview, pauses at a human approval gate, logs every call to a local SQLite audit log, and only reaches IBKR execution after explicit approval'
 repoUrl: 'https://github.com/c-j-p-nordquist/ai-brokerage-mcp'

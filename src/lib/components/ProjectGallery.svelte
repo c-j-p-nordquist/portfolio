@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { toneClass } from '#lib/tone.js';
 	import Icon from './Icon.svelte';
 
 	let { projects } = $props();
@@ -13,6 +14,12 @@
 			'Check which misspellings of a domain have DNS records and which ones are set up for email.'
 	};
 	let entries = $derived([...projects.slice(0, 2), lookslike, ...projects.slice(2)]);
+
+	// One wide panel, then two rows of pairs. A lone last card goes wide to fill its row.
+	function isWide(i) {
+		const place = i % 5;
+		return place === 0 || (i === entries.length - 1 && place % 2 === 1);
+	}
 </script>
 
 <section id="projects" aria-labelledby="projects-heading">
@@ -35,7 +42,12 @@
 		{#each entries as project, i (project.slug)}
 			{@const image = project.homeCover ?? project.cover}
 			{@const liveLabel = project.kind?.toLowerCase().includes('game') ? 'Play game' : 'Open app'}
-			<article id={project === lookslike ? 'tools' : 'project-' + project.slug}>
+			{@const wide = !list && isWide(i)}
+			<article
+				id={project === lookslike ? 'tools' : 'project-' + project.slug}
+				class={wide ? ['wide', toneClass(project.tone)] : undefined}
+				style:--tone={wide ? project.tone : undefined}
+			>
 				{#if !list}
 					<div class="cover {project.slug}">
 						{#if image}
@@ -60,41 +72,43 @@
 						{/if}
 					</div>
 				{/if}
-				<h3>
-					<a href={project.path}>{project.title}</a>
-					<Icon name="arrow" size={21} />
-				</h3>
-				<p>{project.pitch ?? project.summary}</p>
-				<div class="links">
-					{#if project.liveUrl}
-						<a
-							href={project.liveUrl}
-							aria-label="{liveLabel}, {project.title}"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							{liveLabel}
-							<Icon name="external" size={14} />
-						</a>
-					{/if}
-					{#if project.hasDemo}
-						<a href="{project.path}#demo" aria-label="Try demo for {project.title}"
-							>Try demo <Icon name="arrow" size={15} /></a
-						>
-					{/if}
-					{#if project.repoUrl}
-						<a
-							href={project.repoUrl}
-							aria-label="Source for {project.title}"
-							target="_blank"
-							rel="noopener noreferrer">Source <Icon name="external" size={14} /></a
-						>
-					{/if}
-					{#if project === lookslike}
-						<span>Open scanner <Icon name="arrow" size={15} /></span>
-					{:else if !project.repoUrl && !project.liveUrl && !project.hasDemo}
-						<span>Read the story <Icon name="arrow" size={15} /></span>
-					{/if}
+				<div class="text">
+					<h3>
+						<a href={project.path}>{project.title}</a>
+						<Icon name="arrow" size={21} />
+					</h3>
+					<p>{project.pitch ?? project.summary}</p>
+					<div class="links">
+						{#if project.liveUrl}
+							<a
+								href={project.liveUrl}
+								aria-label="{liveLabel}, {project.title}"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								{liveLabel}
+								<Icon name="external" size={14} />
+							</a>
+						{/if}
+						{#if project.hasDemo}
+							<a href="{project.path}#demo" aria-label="Try demo for {project.title}"
+								>Try demo <Icon name="arrow" size={15} /></a
+							>
+						{/if}
+						{#if project.repoUrl}
+							<a
+								href={project.repoUrl}
+								aria-label="Source for {project.title}"
+								target="_blank"
+								rel="noopener noreferrer">Source <Icon name="external" size={14} /></a
+							>
+						{/if}
+						{#if project === lookslike}
+							<span>Open scanner <Icon name="arrow" size={15} /></span>
+						{:else if !project.repoUrl && !project.liveUrl && !project.hasDemo}
+							<span>Read the story <Icon name="arrow" size={15} /></span>
+						{/if}
+					</div>
 				</div>
 			</article>
 		{/each}
@@ -147,13 +161,61 @@
 	.collection {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 44px clamp(22px, 2.4vw, 36px);
+		gap: clamp(44px, 4.6vw, 64px) clamp(22px, 2.4vw, 36px);
 	}
 	article {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		scroll-margin-top: 30px;
+	}
+	.text {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+	}
+	.list .text {
+		display: contents;
+	}
+	/* The cover fades into a panel of its own edge colour. */
+	.wide {
+		grid-column: 1 / -1;
+		flex-direction: row-reverse;
+		align-items: stretch;
+		border-radius: 16px;
+		overflow: hidden;
+		background: var(--paper);
+	}
+	.wide:not(.toned) {
+		background: var(--panel);
+	}
+	.wide .cover {
+		flex: 0 0 61%;
+		margin: 0;
+		border-radius: 0;
+		background: none;
+		mask-image: linear-gradient(to right, transparent, #000 14%);
+	}
+	.wide .text {
+		justify-content: flex-end;
+		padding: clamp(24px, 3.2vw, 46px);
+		padding-right: 0;
+	}
+	.wide h3 {
+		justify-content: flex-start;
+		font-size: clamp(30px, 3.5vw, 48px);
+		letter-spacing: -0.05em;
+	}
+	.wide p {
+		margin-block: 16px 18px;
+		font-size: 17px;
+	}
+	.wide .links {
+		margin-top: 0;
+	}
+	.wide h3 a::after {
+		border-radius: 16px;
+		outline-offset: -4px;
 	}
 	.cover {
 		overflow: hidden;
@@ -293,6 +355,23 @@
 		}
 		.cover {
 			margin-bottom: 16px;
+		}
+		.wide {
+			flex-direction: column;
+		}
+		.wide .cover {
+			flex: none;
+			mask-image: linear-gradient(to top, transparent, #000 14%);
+		}
+		.wide .text {
+			padding: 4px 20px 16px;
+		}
+		.wide h3 {
+			justify-content: space-between;
+		}
+		.wide p {
+			margin-block: 10px;
+			font-size: 16px;
 		}
 		section {
 			padding-bottom: 40px;

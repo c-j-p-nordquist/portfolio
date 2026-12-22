@@ -1,4 +1,5 @@
 <script>
+	import CareerLine from '#lib/components/CareerLine.svelte';
 	import ContactLinks from '#lib/components/ContactLinks.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { page } from '$app/state';
@@ -59,7 +60,8 @@
 			<ContactLinks />
 		</div>
 	</section>
-	<section class="split" id="experience">
+	<CareerLine />
+	<section class="split experience" id="experience">
 		<h2>Experience</h2>
 		<div>
 			{#each workHistory as job}
@@ -132,6 +134,9 @@
 	}
 	.bio {
 		padding-block: clamp(44px, 6vw, 86px);
+		border: 0;
+	}
+	.experience {
 		border: 0;
 	}
 	.intro {

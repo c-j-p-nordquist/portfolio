@@ -4,10 +4,12 @@
 	import LocalTime from '#lib/components/LocalTime.svelte';
 	import Expertise from '#lib/components/Expertise.svelte';
 	import ProjectGallery from '#lib/components/ProjectGallery.svelte';
+	import Globe from '#lib/components/Globe.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { SITE_URL, OG_IMAGE, NAME, EMAIL, GITHUB_URL, LINKEDIN_URL } from '#lib/site.js';
 
 	let { data } = $props();
+	const [firstName, lastName] = NAME.split(' ');
 	let selected = $state.raw(null);
 	let copy;
 	$effect(() => {
@@ -62,7 +64,7 @@
 	<section class="intro" aria-labelledby="name">
 		<div>
 			<LocalTime />
-			<h1 id="name">{NAME}<span class="accent" aria-hidden="true">.</span></h1>
+			<h1 id="name">{firstName}<br />{lastName}<span class="accent" aria-hidden="true">.</span></h1>
 			<div class="copy" id="expertise-copy" bind:this={copy}>
 				<div class:hidden-copy={selected !== null}>
 					<p class="lead">
@@ -91,32 +93,37 @@
 	</section>
 
 	<ProjectGallery projects={data.projects} />
+</div>
 
-	<section class="background" aria-labelledby="background">
-		<h2 id="background">About me</h2>
-		<div>
-			<p class="lead">
+<section class="background" aria-labelledby="background">
+	<div class="site-container">
+		<div class="statement">
+			<h2 id="background">About me</h2>
+			<p>
 				I started out in technical support. Years later, at ExpressVPN, I found myself writing
 				software for the service desk. It meant the team could fix common streaming issues as soon
 				as customers reported them.
 			</p>
-			<a href="/about" class="text-link">More about my work <Icon name="arrow" /></a>
+			<a href="/about" class="button">More about my work <Icon name="arrow" /></a>
 		</div>
-	</section>
-</div>
+		<div class="globe"><Globe /></div>
+	</div>
+</section>
 
 <style>
 	.intro {
 		display: grid;
-		grid-template-columns: 1.08fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
 		align-items: center;
-		gap: 2%;
-		padding: clamp(44px, 4vw, 60px) 0;
+		gap: 3%;
+		padding: clamp(36px, 4vw, 64px) 0 clamp(44px, 5vw, 76px);
 	}
 	h1 {
-		font-size: clamp(42px, 5.78vw, 79px);
-		letter-spacing: -0.056em;
-		margin-block: 18px 22px;
+		font-size: clamp(42px, 8.3vw, 122px);
+		letter-spacing: -0.064em;
+		line-height: 0.92;
+		/* Optical alignment: the P's side bearing grows with the type. */
+		margin: 22px 0 30px -0.05em;
 	}
 	.lead {
 		max-width: 26.5em;
@@ -170,38 +177,76 @@
 		color: var(--ink);
 	}
 	.background {
-		display: grid;
-		grid-template-columns: 1fr 2fr;
-		border-top: 1px solid var(--line);
-		padding-block: clamp(40px, 6vw, 80px);
-		gap: 20px;
+		--paper: #1a3fdc;
+		--ink: #fff;
+		--line: #ffffff70;
+		--blue: #fff;
+		background: var(--paper);
+		color: var(--ink);
+		overflow: clip;
 	}
-	.background .lead {
-		max-width: 58ch;
+	.background .site-container {
+		position: relative;
+		padding-block: clamp(64px, 9vw, 136px);
 	}
-	@media (max-width: 960px) {
-		.intro {
-			grid-template-columns: 1.13fr 1fr;
-		}
-		h1 {
-			font-size: 5.5vw;
-		}
+	.statement {
+		position: relative;
+		max-width: min(700px, 62%);
+	}
+	.statement h2 {
+		font-size: 17px;
+		letter-spacing: -0.015em;
+	}
+	.statement p {
+		margin-block: 18px 34px;
+		font-size: clamp(24px, 2.75vw, 38px);
+		font-weight: 480;
+		line-height: 1.24;
+		letter-spacing: -0.035em;
+		text-wrap: pretty;
+	}
+	.background .button:hover {
+		color: #1a3fdc;
+	}
+	.globe {
+		position: absolute;
+		width: clamp(480px, 50vw, 680px);
+		left: 66%;
+		top: 50%;
+		transform: translateY(-38%);
+	}
+	/* The band already separates the page from the footer. */
+	:global(main:has(.background) + footer) {
+		border-top-color: transparent;
 	}
 	@media (max-width: 740px) {
-		.intro,
-		.background {
-			grid-template-columns: 1fr;
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
 		}
 		.intro {
 			padding: 44px 0 26px;
 			gap: 14px;
 		}
 		h1 {
-			font-size: clamp(35px, 10.75vw, 60px);
-			margin-block: 16px;
+			font-size: clamp(56px, 18.6vw, 118px);
+			margin-block: 18px 22px;
 		}
 		.lead {
 			margin-bottom: 12px;
+		}
+		/* Below the text rather than beside it. */
+		.statement {
+			max-width: none;
+		}
+		.background .site-container {
+			padding-bottom: 250px;
+		}
+		.globe {
+			width: 460px;
+			left: 28%;
+			top: auto;
+			bottom: -250px;
+			transform: none;
 		}
 	}
 </style>

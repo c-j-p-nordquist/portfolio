@@ -10,6 +10,7 @@ tags:
   - TypeScript
   - Canvas
   - Game
+tone: '#171411'
 cover: '/images/projects/where-the-light-holds/cover.webp'
 coverAlt: 'An ochre meadow seen from above, ringed by birches and autumn trees, with rows of Palisades forming a winding maze, upgraded towers along the lanes and foes caught in attack effects at the gate'
 liveUrl: 'https://ashandbriar.cjptech.se'

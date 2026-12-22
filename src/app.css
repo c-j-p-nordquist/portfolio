@@ -155,6 +155,31 @@ button.button:where(:enabled):hover {
 	color: var(--paper);
 	border-color: var(--blue);
 }
+/* Panels painted in a project's own colour. They redefine the palette, so anything inside
+   (links, buttons, icons) follows without its own overrides. */
+.toned {
+	--paper: var(--tone);
+	background: var(--paper);
+	color: var(--ink);
+}
+.toned-dark,
+[data-theme='dark'] .toned-light {
+	color-scheme: dark;
+	--ink: #f3f4f6;
+	--muted: #b6bfce;
+	--line: #ffffff2e;
+	--panel: #ffffff14;
+	--blue: #9db5ff;
+}
+.toned-light {
+	--muted: #414955;
+	--line: #14171c2b;
+	--panel: #ffffff66;
+	--blue: #1b41d8;
+}
+[data-theme='dark'] .toned-light {
+	--paper: color-mix(in srgb, var(--tone) 16%, #101216);
+}
 .error-page {
 	padding-block: 12vh;
 }

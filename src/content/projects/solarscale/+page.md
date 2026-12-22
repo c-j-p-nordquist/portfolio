@@ -11,6 +11,7 @@ tags:
   - AI agents
   - MCP
   - Cloudflare Workers
+tone: '#030511'
 cover: '/images/projects/solarscale/cover.webp'
 coverAlt: 'A 3D view of the Solar System with the Sun at the centre, planets along glowing orbits, an asteroid belt, scale-mode controls at the top and an Earth info card on the right'
 liveUrl: 'https://solarscale.philip-bd6.workers.dev'
