@@ -1,10 +1,10 @@
 ---
 title: 'Trading Co-Pilot'
-order: 3
+order: 4
 date: '2026-11-23'
 kind: 'Personal automation'
-summary: 'A Python service on my Mac watches my brokerage account and sends updates to Slack. It can draft an order on my phone. I decide whether to send it.'
-pitch: 'I kept checking a trading dashboard, so I replaced it with a service that only messages me when I have a decision to make.'
+summary: 'A Python service that watches my brokerage account and sends updates to Slack. It can draft an order, but its permissions stop it from placing one.'
+pitch: 'A service that watches my brokerage account and messages me in Slack. It can draft an order, but its permissions stop it from placing one.'
 tags:
   - Python
   - AI agents
@@ -19,9 +19,9 @@ published: true
 
 I started with a bot that read the S&P 500 option chain and posted paper signals to Slack. Within a few weeks I’d built a desktop terminal with live charts and one-click trading. I was spending more time watching the market than before.
 
-The most useful change was taking the screen away.
+So I replaced the screen with messages.
 
-## When to interrupt me
+## Deciding what to send
 
 Python checks my open positions, sector rotation and overnight futures on a schedule. It tracks each position as it approaches a price level, tests it and either turns back or breaks through.
 

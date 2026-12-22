@@ -1,11 +1,11 @@
 ---
 title: 'Ash & Briar'
-order: 4
+order: 6
 hasDemo: true
 date: '2026-09-25'
 kind: 'Browser game'
-summary: 'The witch-hunters have fled. The villagers have forty waves to survive. You lay out the maze and decide when the next wave begins.'
-pitch: 'A tower defence game in a 1640s village. Build a maze, then watch the hounds find a shortcut through it.'
+summary: 'A browser tower defence game set in a 1640s village. You build the maze and decide when each of the forty waves begins.'
+pitch: 'A tower defence game where you build the maze. Fixed time steps and a seeded random generator make every run repeatable.'
 tags:
   - TypeScript
   - Canvas
@@ -23,7 +23,7 @@ published: true
 
 I wanted a game I could keep open beside my work. I could spend a minute laying out a path, leave the tab alone for an hour and come back to the same quiet board. The game saves between waves and waits for me to send the next one.
 
-## Why I turned the lights on
+## From night to daylight
 
 In the first version, enemies avoided the light cast by towers. It looked good at night, but the towers needed enemies to come close. My favourite visual effect was steering them out of range.
 
@@ -37,7 +37,7 @@ Walkers follow the shortest open path to the hall. Hounds can jump a single pali
 
 Each time a wall moves, I use Dijkstra’s algorithm to calculate the cost of reaching the hall from every tile. A walker sees a wall as impassable. A hound pays extra to jump it. Later on, crows fly straight over the whole thing.
 
-## Playing the same day twice
+## Repeatable runs
 
 The campaign spans five chapters, four maps and nine types of tower. A change to one upgrade can play out very differently forty waves later, so I wanted to be able to replay a run exactly.
 

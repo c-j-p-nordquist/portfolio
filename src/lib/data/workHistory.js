@@ -1,12 +1,31 @@
 export const profile = {
 	description:
-		'Philip Nordquist’s work in infrastructure, platform engineering and security at STIM and ExpressVPN, and the decisions behind it.',
+		'Philip Nordquist, infrastructure and security engineer. Kubernetes, application security and incident response at STIM, and production operations at ExpressVPN before that.',
 	summary: [
-		'I’m drawn to problems where no one has decided what to build yet. Working across infrastructure, security and software engineering has taught me that understanding how an organisation works often matters as much as understanding the technology.',
-		'At STIM, I help shape our security priorities and build the infrastructure behind our applications. Previously, as a Staff Engineer at ExpressVPN, I helped run the global VPN service and led operational planning for Keys, our password manager.',
-		'I started out in technical support. I still judge my work by how easily other people can understand, maintain and improve what I’ve built.'
+		'I’ve worked across infrastructure, networking and security for over ten years. I’m involved from the first technical decisions and stay hands-on through implementation and day-to-day operations.',
+		'At STIM, I help set security priorities with technology leadership, advise teams on application and network security, and automate how we build and run Kubernetes.',
+		'Before that I spent four years at ExpressVPN. I started with office networks, identity and remote access, then moved to a staff role covering VPN server releases and the operation of ExpressVPN Keys, our password manager.'
 	]
 };
+
+// Shown under the introduction on the home page. Each links to the full entry on /about.
+export const results = [
+	{
+		figure: 'Days to 15 minutes',
+		text: 'Setting up a Kubernetes cluster at STIM, automated with Terraform and Ansible on hardware we already owned.',
+		href: '/about#cluster-provisioning'
+	},
+	{
+		figure: '3,000+ servers',
+		text: 'In 150+ data centres, updated weekly at ExpressVPN. I shared the lead on releases and used canary results to proceed, pause or roll back.',
+		href: '/about#release-decisions'
+	},
+	{
+		figure: '15-minute recovery',
+		text: 'For ExpressVPN Keys, in a second AWS region. I designed and automated it, and we tested it in regular drills.',
+		href: '/about#keys-recovery'
+	}
+];
 
 export const workHistory = [
 	{
@@ -16,28 +35,35 @@ export const workHistory = [
 		location: 'Stockholm',
 		period: 'Nov 2023 – Present',
 		description:
-			'I help shape security priorities at STIM, advise teams on application security and investigate incidents. I also took the initiative to simplify how we run Kubernetes. I automated cluster provisioning, cutting setup time from several days to about 15 minutes on our existing hardware.',
+			'I help set security priorities with technology leadership, advise teams on application and network security, run penetration tests and guide remediation after incidents. I also automated how we provision Kubernetes, cutting cluster setup from days to about 15 minutes.',
 		highlights: [
 			{
-				title: 'Security engineering',
+				id: 'identity-monitoring',
+				title: 'Identity monitoring and response',
 				description:
-					'I evaluated identity monitoring options and chose one that worked with tools we already used. I built the detection and response workflows. I also write network policies and manage how STIM issues and renews digital certificates.'
+					'I evaluated identity monitoring options and selected a platform that integrated with the tools we already used. I built the workflows for detecting, investigating and resolving incidents.'
 			},
 			{
 				id: 'cluster-provisioning',
-				title: 'Making clusters easier to replace',
+				title: 'Kubernetes provisioning',
 				description:
-					'I evaluated cloud and on-premises options. Keeping our existing infrastructure met our security requirements and made better use of STIM’s investment in hardware. With the Terraform and Ansible pipeline I built, we can replace a node or create a cluster from a configuration file in Git.'
+					'I evaluated cloud and on-premises options and chose to reuse our existing hardware, which met our security requirements. With the Terraform and Ansible pipeline I built, we can replace a node or create a cluster from a configuration file in Git.'
 			},
 			{
-				title: 'Shared credentials and application secrets',
+				id: 'secrets-management',
+				title: 'Credentials and secrets',
 				description:
 					'I standardised credential sharing across IT and introduced external secrets management so teams could replace Kubernetes clusters without losing application secrets.'
 			},
 			{
-				title: 'GitOps and application delivery',
+				title: 'Certificates and patching',
 				description:
-					'I introduced Argo CD and Kustomize for cluster add-ons. We share a base configuration in Git and can upgrade each cluster independently. I’m now testing ways to separate application releases from infrastructure provisioning while keeping the configuration format developers already use.'
+					'I manage the certificate lifecycle across STIM and automated renewals for servers and Kubernetes workloads. I also automated server patching, which saves about 100 hours of maintenance a year.'
+			},
+			{
+				title: 'GitOps',
+				description:
+					'I introduced Argo CD and Kustomize for cluster add-ons. Environments share defaults in Git, and teams can upgrade each cluster independently. I’m now testing ways to separate application releases from infrastructure provisioning.'
 			}
 		]
 	},
@@ -48,22 +74,23 @@ export const workHistory = [
 		location: 'Hong Kong and remote',
 		period: 'Apr 2021 – Jul 2023',
 		description:
-			'From the first design discussions through launch, I was responsible for the operational readiness of ExpressVPN Keys, our password manager. I also shared responsibility for leading weekly releases to 3,000+ VPN servers in more than 150 data centres.',
+			'I led operational planning for ExpressVPN Keys, our password manager, from design through launch. I also shared the lead on weekly releases to 3,000+ VPN servers in more than 150 data centres.',
 		highlights: [
 			{
-				title: 'Running Keys in production',
+				title: 'Monitoring Keys',
 				description:
-					'I built the metrics, alerts and dashboards for Keys from scratch and worked with the teams to agree on how we’d respond to incidents.'
+					'I built the first metrics, alerts and dashboards for Keys and worked with the engineering teams to define how to investigate and respond to alerts.'
 			},
 			{
-				title: 'Planning for an outage',
+				id: 'keys-recovery',
+				title: 'Cross-region recovery',
 				description:
-					'What would ten minutes offline mean for someone using Keys? They could still save and use passwords on their device. A brief outage mainly delayed syncing between devices, which gave us time to restore service in another AWS region. I automated that process and we regularly tested it, bringing the service back in about 15 minutes.'
+					'I set the recovery requirements based on how an interruption would affect customers. Passwords stayed available on each device during an outage and only syncing was delayed. I designed and automated recovery to a second AWS region, and regular drills showed we could restore service in about 15 minutes.'
 			},
 			{
-				title: 'Giving the service desk more autonomy',
+				title: 'Service desk tooling',
 				description:
-					'I worked with engineering and support teams to standardise how we resolved streaming issues. I documented and automated common fixes and built a web app so the service desk could handle routine cases independently.'
+					'I standardised troubleshooting for streaming services and built a web app that let the service desk resolve routine issues independently.'
 			},
 			{
 				id: 'release-decisions',
@@ -73,12 +100,12 @@ export const workHistory = [
 			},
 			{
 				id: 'vpn-connectivity',
-				title: 'Connectivity',
+				title: 'VPN connectivity',
 				description:
 					'I worked alongside protocol engineers to investigate service disruptions, test fixes and evaluate how they performed in production.'
 			},
 			{
-				title: 'Engineering interviews',
+				title: 'Technical interviews',
 				description:
 					'I helped design practical interview exercises based on production problems. I conducted more than 50 technical interviews and wrote an assessment and hiring recommendation after each one.'
 			}
@@ -94,14 +121,16 @@ export const workHistory = [
 			'I led a project to improve network reliability for our Hong Kong offices and a 24/7 support centre in the Philippines. I defined the requirements, redesigned both networks and led the rollout. Neither site reported network downtime for the rest of my time at ExpressVPN.',
 		highlights: [
 			{
-				title: 'Choosing the equipment',
+				id: 'vendor-selection',
+				title: 'Vendor selection',
 				description:
 					'I measured demand at both sites and tested equipment from three vendors. I recommended a higher-priced option because it met our security and automation needs, then negotiated pricing and helped secure funding.'
 			},
 			{
+				id: 'office-networks',
 				title: 'Rollout and handover',
 				description:
-					'Hundreds of support agents relied on the network, so I designed it to switch providers automatically if a connection failed. I agreed on access rules with security and engineering teams and led a phased rollout. I worked alongside the engineers in the Philippines so they could run the network independently.'
+					'Hundreds of support agents relied on the network, so it switches providers automatically if a connection fails. I agreed the access rules with the security and engineering teams, led a phased rollout and worked on site with the local engineers so they could run it independently.'
 			},
 			{
 				title: 'Identity and remote access',
@@ -156,24 +185,25 @@ export const workHistory = [
 export const technicalSkills = [
 	{
 		category: 'Platforms',
-		skills: 'Kubernetes, VMware vSphere, AWS, GCP, Azure, Cloudflare Workers'
+		skills: 'Kubernetes (K3s, EKS, GKE), VMware vSphere, AWS, Azure, GCP, Cloudflare Workers'
 	},
 	{
 		category: 'Security',
-		skills: 'Incident response, Microsoft Sentinel, identity and access management, PKI'
+		skills:
+			'Microsoft Sentinel, incident response, penetration testing, identity and access management, PKI'
 	},
 	{
 		category: 'Networks',
-		skills: 'DNS, routing, BGP, firewall policy, VPNs, traffic analysis'
+		skills: 'Routing, BGP, DNS, VPNs, network segmentation, firewall policy'
 	},
 	{ category: 'Monitoring', skills: 'Prometheus, Grafana, OpenTelemetry, Datadog' },
 	{
 		category: 'Automation',
-		skills: 'Terraform, Ansible, Argo CD, Helm, GitHub Actions'
+		skills: 'Terraform, Ansible, Packer, Argo CD, Helm, Kustomize, GitHub Actions'
 	},
 	{
 		category: 'Programming',
-		skills: 'Python, Go, TypeScript, Bash, MCP integrations'
+		skills: 'Python, Go, TypeScript, Bash'
 	}
 ];
 

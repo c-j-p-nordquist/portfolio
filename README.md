@@ -64,15 +64,17 @@ _headers                  # Root Cloudflare static asset security & caching head
 src/
 ├── content/projects/     # One directory per finished project (+page.md)
 ├── lib/
+│   ├── components/cards/ # Gallery cards that work in place: Lookslike, Ink Magic, GitOps
 │   ├── components/       # Nav, Footer, globes, career bar and per-project interactive demos
 │   ├── lookalike/        # Variant generation and DNS lookups shared by page and endpoint
-│   ├── data/             # workHistory.js: profile, roles, skills, education for /about
-│   ├── server/           # Server-only project frontmatter & image-dimension loader
+│   ├── data/             # Work history and results, diagram text, stroke data
+│   ├── server/           # Project loader, plain-text résumé, data centre names
 │   └── site.js           # URL, name, email, social links, company footer details
 └── routes/
     ├── +page.svelte      # Intro, grid/list project gallery, biography
     ├── projects/         # [slug] pages and the mdsvex layout
     ├── about/            # Resume-style profile
+    ├── connection/       # How a request reached the site, for the footer. Stores nothing
     ├── lookslike/        # Lookalike domain scanner: page for browsers, text/JSON for curl
     ├── philip/, posts/   # Redirects from old URLs
     └── sitemap.xml/
@@ -80,6 +82,16 @@ og-image/                 # HTML sources and build script for the social PNG and
 resume/                   # Resume PDF import script
 tests/                    # Zero-dependency Node test suite (npm test)
 ```
+
+## From a terminal
+
+`curl philipnordquist.com` returns the résumé as plain text, built from the same data as `/about`.
+`src/hooks.server.js` picks it by user agent, because link-preview bots don't ask for HTML either.
+
+## Copy
+
+Work claims on the site should match the résumé. The diagram and the results on the home page each
+link to the role or project that backs them up, and the tests check that those links exist.
 
 ## Getting started
 

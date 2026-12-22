@@ -6,7 +6,16 @@
 	import ProjectGallery from '#lib/components/ProjectGallery.svelte';
 	import Globe from '#lib/components/Globe.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { SITE_URL, OG_IMAGE, NAME, EMAIL, GITHUB_URL, LINKEDIN_URL } from '#lib/site.js';
+	import { results } from '#lib/data/workHistory.js';
+	import {
+		SITE_URL,
+		OG_IMAGE,
+		NAME,
+		EMAIL,
+		GITHUB_URL,
+		LINKEDIN_URL,
+		RESUME_URL
+	} from '#lib/site.js';
 
 	let { data } = $props();
 	const [firstName, lastName] = NAME.split(' ');
@@ -20,7 +29,7 @@
 	let canonicalUrl = $derived(SITE_URL + page.url.pathname);
 	const pageTitle = `${NAME} — Infrastructure & Security Engineer`;
 	const metaDescription =
-		'Philip Nordquist, infrastructure and security engineer at STIM in Sweden. Previously a Staff Engineer at ExpressVPN. My work, side projects and games.';
+		'Philip Nordquist, infrastructure and security engineer at STIM in Sweden. Kubernetes, application security and incident response. Previously a Staff Operations Engineer at ExpressVPN.';
 
 	const personJsonLd = JSON.stringify({
 		'@context': 'https://schema.org',
@@ -68,14 +77,15 @@
 			<div class="copy" id="expertise-copy" bind:this={copy}>
 				<div class:hidden-copy={selected !== null}>
 					<p class="lead">
-						I’m an <strong>infrastructure and security engineer</strong> at STIM. Previously, I was
-						a
-						<a class="inline-link" href="/about#expressvpn-operations"
-							>Staff Engineer at ExpressVPN</a
-						>. I like taking an open-ended problem and building a system that’s reliable, secure and
-						easy to run.
+						I’m an <strong>infrastructure and security engineer</strong> at STIM. I automate how we build
+						and run Kubernetes, advise teams on security and investigate incidents.
 					</p>
-					<p class="lead">Outside work, I build tools and the occasional game.</p>
+					<p class="lead">
+						Before that I was a <a class="inline-link" href="/about#expressvpn-operations"
+							>Staff Operations Engineer at ExpressVPN</a
+						>, where I shared the lead on VPN server releases and led operational planning for its
+						password manager.
+					</p>
 				</div>
 				<div class="detail" aria-live="polite" aria-atomic="true">
 					{#if selected}
@@ -84,6 +94,9 @@
 						<ul aria-label="Skills">
 							{#each selected.skills as skill}<li>{skill}</li>{/each}
 						</ul>
+						<a class="evidence" href={selected.link.href}
+							>{selected.link.label} <Icon name="arrow" size={15} /></a
+						>
 					{/if}
 				</div>
 			</div>
@@ -92,19 +105,33 @@
 		<Expertise bind:selected />
 	</section>
 
+	<section class="results" aria-label="Selected results at work">
+		{#each results as { figure, text, href }}
+			<a {href}>
+				<h2>{figure}</h2>
+				<p>{text}</p>
+			</a>
+		{/each}
+	</section>
+
 	<ProjectGallery projects={data.projects} />
 </div>
 
 <section class="background" aria-labelledby="background">
 	<div class="site-container">
 		<div class="statement">
-			<h2 id="background">About me</h2>
+			<h2 id="background">Experience</h2>
 			<p>
-				I started out in technical support. Years later, at ExpressVPN, I found myself writing
-				software for the service desk. It meant the team could fix common streaming issues as soon
-				as customers reported them.
+				Over ten years in infrastructure, networking and security, from hosting support to a staff
+				role at ExpressVPN. I stay hands-on from the first technical decisions to day-to-day
+				operations.
 			</p>
-			<a href="/about" class="button">More about my work <Icon name="arrow" /></a>
+			<div class="hero-actions">
+				<a href="/about" class="button">Work history <Icon name="arrow" /></a>
+				<a href={RESUME_URL} class="text-link" target="_blank" rel="noopener noreferrer"
+					>Résumé (PDF) <Icon name="external" size={16} /></a
+				>
+			</div>
 		</div>
 		<div class="globe"><Globe /></div>
 	</div>
@@ -172,6 +199,39 @@
 		background: var(--blue);
 		border-radius: 50%;
 	}
+	.copy .evidence {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 32px;
+		margin-bottom: 8px;
+		font-size: 15px;
+		font-weight: 500;
+	}
+	.results {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(22px, 2.4vw, 36px);
+		padding-block: 0 clamp(48px, 5.4vw, 80px);
+	}
+	.results a {
+		padding-top: 18px;
+		border-top: 2px solid var(--ink);
+	}
+	.results a:hover {
+		border-color: var(--blue);
+	}
+	.results h2 {
+		font-size: clamp(24px, 2.4vw, 34px);
+		letter-spacing: -0.045em;
+	}
+	.results p {
+		margin-top: 10px;
+		max-width: 42ch;
+		color: var(--muted);
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
 	strong {
 		font-weight: 550;
 		color: var(--ink);
@@ -198,7 +258,7 @@
 		letter-spacing: -0.015em;
 	}
 	.statement p {
-		margin-block: 18px 34px;
+		margin-block: 18px 6px;
 		font-size: clamp(24px, 2.75vw, 38px);
 		font-weight: 480;
 		line-height: 1.24;
@@ -220,7 +280,8 @@
 		border-top-color: transparent;
 	}
 	@media (max-width: 740px) {
-		.intro {
+		.intro,
+		.results {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.intro {

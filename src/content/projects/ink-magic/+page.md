@@ -5,7 +5,7 @@ hasDemo: true
 date: '2026-08-01'
 kind: 'iPad app'
 summary: 'An iPad app for children learning to write Chinese. Each character starts as a sequence of strokes and ends with a picture, spoken words and a sentence.'
-pitch: 'Trace the Chinese character for mountain and the strokes turn into a ridge. Each stroke plays a note along the way.'
+pitch: 'An offline iPad app for children learning to write Chinese. Each finished character turns into a drawing of what it means.'
 tags:
   - TypeScript
   - iPad
@@ -13,8 +13,6 @@ tags:
 tone: '#160f2a'
 cover: '/images/projects/ink-magic/cover.webp'
 coverAlt: 'Tracing the character 山 (mountain) on a practice grid in Ink Magic'
-homeCover: '/images/projects/ink-magic/reveal.webp'
-homeCoverAlt: 'Glowing mountain illustration revealed after tracing the character in Ink Magic'
 published: true
 ---
 
@@ -44,6 +42,6 @@ The 107 characters come from Hong Kong kindergarten word lists. I arranged them 
 
 Children can switch between traditional and simplified characters, and between Cantonese with Jyutping and Mandarin with Pinyin. A build script checks the readings and stroke data against the curriculum.
 
-## A little music
+## Sound and offline use
 
 [Hanzi Writer](https://hanziwriter.org) handles the stroke data and grading. I use Web Audio to play a note from a pentatonic scale for each stroke, so writing a character makes a short melody. Speech comes from the iPad’s own voices. Once loaded, the app works offline. I keep the full app private, but the preview above uses the same idea.

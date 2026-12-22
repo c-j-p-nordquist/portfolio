@@ -2,6 +2,9 @@
 	import { page } from '$app/state';
 	import { toneClass } from '#lib/tone.js';
 	import Icon from './Icon.svelte';
+	import AuditCard from './cards/AuditCard.svelte';
+	import InkCard from './cards/InkCard.svelte';
+	import LookslikeCard from './cards/LookslikeCard.svelte';
 
 	let { projects } = $props();
 	let list = $derived(page.url.searchParams.get('view') === 'list');
@@ -11,9 +14,11 @@
 		path: '/lookslike',
 		kind: 'DNS tool',
 		summary:
-			'Check which misspellings of a domain have DNS records and which ones are set up for email.'
+			'Finds registered misspellings and lookalikes of a domain and shows which are set up to receive email. Runs in the browser or from curl.'
 	};
-	let entries = $derived([...projects.slice(0, 2), lookslike, ...projects.slice(2)]);
+	let entries = $derived([...projects.slice(0, 1), lookslike, ...projects.slice(1)]);
+
+	let hovered = $state('');
 
 	// One wide panel, then two rows of pairs. A lone last card goes wide to fill its row.
 	function isWide(i) {
@@ -47,10 +52,18 @@
 				id={project === lookslike ? 'tools' : 'project-' + project.slug}
 				class={wide ? ['wide', toneClass(project.tone)] : undefined}
 				style:--tone={wide ? project.tone : undefined}
+				onpointerenter={(event) => event.pointerType === 'mouse' && (hovered = project.slug)}
+				onpointerleave={() => (hovered = '')}
 			>
 				{#if !list}
 					<div class="cover {project.slug}">
-						{#if image}
+						{#if project === lookslike}
+							<LookslikeCard />
+						{:else if project.slug === 'gitops-bootstrap'}
+							<AuditCard active={hovered === project.slug} label={project.coverAlt} />
+						{:else if project.slug === 'ink-magic'}
+							<InkCard />
+						{:else if image}
 							<img
 								src={image}
 								alt={project.homeCoverAlt ?? project.coverAlt ?? ''}
@@ -59,14 +72,6 @@
 								loading={i < 2 ? 'eager' : 'lazy'}
 								style:view-transition-name={`project-cover-${project.slug}`}
 							/>
-						{:else if project === lookslike}
-							<div class="domain" aria-hidden="true">
-								<span>nordqu<b>1</b>st.me</span>
-								<span>n<b>0</b>rdquist.me</span>
-								<span>nordquist.me</span>
-								<span>nordquist.<b>rn</b>e</span>
-								<span>nor<b>qd</b>uist.me</span>
-							</div>
 						{:else}
 							<span class="placeholder">{project.title}</span>
 						{/if}
@@ -217,7 +222,11 @@
 		border-radius: 16px;
 		outline-offset: -4px;
 	}
+	/* Sits above the card's link so controls in it can be used, and lets other clicks through. */
 	.cover {
+		position: relative;
+		z-index: 1;
+		pointer-events: none;
 		overflow: hidden;
 		border-radius: 12px;
 		aspect-ratio: 800/556;
@@ -225,8 +234,10 @@
 		background: var(--panel);
 		container-type: inline-size;
 	}
+	.cover :global(:is(button, input)) {
+		pointer-events: auto;
+	}
 	.cover img,
-	.domain,
 	.placeholder {
 		width: 100%;
 		height: 100%;
@@ -239,7 +250,6 @@
 	.solarscale img {
 		object-fit: contain;
 	}
-	.domain,
 	.placeholder {
 		display: grid;
 		place-content: center;
@@ -247,14 +257,6 @@
 		color: white;
 		font: 500 6.8cqw/1.45 var(--mono);
 		letter-spacing: -0.05em;
-	}
-	.domain span:not(:nth-child(3)) {
-		color: #c9d6ff;
-	}
-	.domain b {
-		color: white;
-		font-weight: inherit;
-		border-bottom: 2px solid;
 	}
 	h3 {
 		justify-content: space-between;
@@ -277,7 +279,7 @@
 	article:has(h3 a:is(:hover, :focus-visible)) h3 :global(svg) {
 		transform: translateX(3px);
 	}
-	article:has(h3 a:is(:hover, :focus-visible)) .cover > * {
+	article:has(h3 a:is(:hover, :focus-visible)) .cover > :global(img) {
 		transform: scale(1.025);
 	}
 	p {
