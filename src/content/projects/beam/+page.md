@@ -3,8 +3,8 @@ title: 'Beam'
 order: 2
 date: '2026-11-29'
 kind: 'Browser app'
-summary: 'Beam pairs two browser tabs with a QR code. Paste a link or drop a file on one device and pick it up on the other, without installing an app or creating an account.'
-pitch: 'Move a link, a note or a file between your phone and laptop, even when they’re on different networks.'
+summary: 'Beam sends links, notes and files between two browser tabs, encrypted before they leave the device. You pair the devices with a QR code. There’s no app to install or account to create.'
+pitch: 'Encrypted transfer of links, notes and files between your own devices, from a browser tab.'
 tags:
   - TypeScript
   - React
@@ -18,7 +18,7 @@ liveUrl: 'https://beam.cjptech.se'
 published: true
 ---
 
-All I wanted was to open a link from my work laptop on my phone. That gets awkward when the laptop is on office Wi-Fi, the phone is on mobile data and I can’t install anything on the laptop.
+I wanted to open a link from my work laptop on my phone. That gets awkward when the laptop is on office Wi-Fi, the phone is on mobile data and I can’t install anything on the laptop.
 
 A browser tab was the one thing I could count on having at both ends.
 

@@ -1,4 +1,6 @@
 import { SITE_URL } from '#lib/site.js';
+import { getProjects } from '#lib/server/projects.js';
+import { isTerminal, resumeText } from '#lib/server/resume.js';
 
 const CANONICAL_HOST = new URL(SITE_URL).host;
 
@@ -42,6 +44,19 @@ export async function handle({ event, resolve }) {
 		return applyHeaders(new Response(null, { status: 301, headers: { location } }));
 	}
 
+	const isHome = event.url.pathname === '/' && event.request.method === 'GET';
+	if (isHome && isTerminal(event.request.headers)) {
+		return applyHeaders(
+			new Response(resumeText(getProjects()), {
+				headers: {
+					'content-type': 'text/plain; charset=utf-8',
+					'cache-control': 'no-store',
+					vary: 'user-agent, accept'
+				}
+			})
+		);
+	}
+
 	const response = await resolve(event);
 	const isCacheableHtml =
 		(event.request.method === 'GET' || event.request.method === 'HEAD') &&
@@ -49,12 +64,15 @@ export async function handle({ event, resolve }) {
 		(response.headers.get('content-type') || '').includes('text/html') &&
 		!event.url.pathname.startsWith('/lookslike');
 
-	return applyHeaders(
+	const result = applyHeaders(
 		response,
 		isCacheableHtml
 			? { 'cache-control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' }
 			: {}
 	);
+	// Terminals get a different answer at this address.
+	if (isHome) result.headers.append('vary', 'user-agent');
+	return result;
 }
 
 export function handleError({ kind, error, event }) {

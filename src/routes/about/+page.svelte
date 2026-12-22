@@ -52,10 +52,10 @@
 				<p class:lead={index === 0}>{paragraph}</p>
 			{/each}
 			<p>
-				At home, my projects usually start with something I want to do myself. I built
-				<a class="inline-link" href="/projects/beam">Beam</a> to send links between devices and
-				<a class="inline-link" href="/projects/ink-magic">Ink Magic</a> to practise Chinese handwriting
-				on my iPad.
+				Outside work I build my own tools. The closest to my day job are
+				<a class="inline-link" href="/projects/gitops-bootstrap">GitOps bootstrap</a>, which
+				verifies container images and audits a new cluster, and
+				<a class="inline-link" href="/lookslike">Lookslike</a>, which finds lookalike domains.
 			</p>
 			<ContactLinks />
 		</div>

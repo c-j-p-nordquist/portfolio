@@ -1,11 +1,11 @@
 ---
 title: 'Brokerage MCP server'
-order: 7
+order: 3
 hasDemo: true
 date: '2026-05-07'
 kind: 'Developer tool'
-summary: 'A Python MCP server for Interactive Brokers. Twelve tools cover tasks such as reading positions, calculating exposure and previewing an order.'
-pitch: 'A small set of tools for reviewing a brokerage account with an AI assistant. The demo shows where approval comes in.'
+summary: 'A Python MCP server that gives an AI assistant twelve narrow tools for an Interactive Brokers account, with order previews, human approval and an audit log.'
+pitch: 'Gives an AI assistant twelve narrow tools for a brokerage account, with order previews, human approval and an audit log.'
 tags:
   - Python
   - MCP

@@ -1,10 +1,10 @@
 ---
 title: 'Solarscale'
-order: 6
+order: 7
 date: '2026-11-26'
 kind: '3D visualisation'
-summary: 'A browser model of the Solar System with four ways to compare planet sizes and distances. In the most accurate view, it’s surprisingly hard to find Earth.'
-pitch: 'Switch from a familiar view of the Solar System to true scale and see how quickly the planets disappear.'
+summary: 'A browser model of the Solar System with four ways to compare planet sizes and distances, from a readable overview to true scale.'
+pitch: 'A 3D model of the Solar System that switches between a readable overview and true scale.'
 tags:
   - TypeScript
   - Three.js

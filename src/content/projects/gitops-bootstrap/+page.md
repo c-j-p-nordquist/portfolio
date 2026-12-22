@@ -3,8 +3,8 @@ title: 'GitOps bootstrap'
 order: 1
 date: '2026-11-15'
 kind: 'Kubernetes CLI'
-summary: 'I wrote a Go tool to install Argo CD on Kubernetes and audit the result. On a fresh cluster, three of the six checks fail.'
-pitch: 'A command-line tool that installs Argo CD and reports which security checks a new cluster still fails.'
+summary: 'A Go command-line tool that verifies container images, installs Argo CD on Kubernetes and audits the result. On a fresh cluster, three of its six checks fail.'
+pitch: 'A Go command-line tool that verifies container images, installs Argo CD and audits the cluster. On a fresh install, three of the six checks fail.'
 tags:
   - Go
   - Kubernetes
